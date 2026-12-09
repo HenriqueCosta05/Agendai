@@ -39,4 +39,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Breaking:** availability times carry the unit's offset instead of UTC (`Z`), and times outside the booking window are no longer listed.
 - Bookings record their service and a copy of its buffer. The unique key on `(tenant_id, idempotency_key)` was replaced by the `idempotency_keys` table.
 - A service used by a booking can no longer be deleted.
+- Dates and instants outside the years 1900 to 2999 are refused with 400.
+
+### Fixed
+
+- `GET /units/:id/availability` with `from=9999-12-31` no longer loops until the process runs out of memory.
+- A local time skipped or repeated by a daylight saving change now resolves the same way in every timezone.
+- Booking ids sent in upper case are accepted as the same ids.
+- Bookings are indexed by tenant and period.
 

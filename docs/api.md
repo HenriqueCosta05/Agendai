@@ -30,7 +30,7 @@ Every error is an `application/problem+json` body (RFC 9457). `code` is stable, 
 | Status and codes | When it happens |
 | --- | --- |
 | `400`: `VALIDATION_FAILED`, `BAD_REQUEST`, `CLIENT_ID_REQUIRED`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_INVALID` | The request is malformed or incomplete. |
-| `401`: `UNAUTHORIZED` or a token error code | The access token is missing, expired or not accepted. |
+| `401`: `MISSING_CREDENTIALS`, `UNAUTHORIZED` | The access token is missing, or it is expired or not accepted. |
 | `403`: `FORBIDDEN` | The role does not allow the action. |
 | `404`: `NOT_FOUND` | The record does not exist, or the caller may not see it. |
 | `409`: `SLOT_TAKEN`, `BOOKING_NOT_RESCHEDULABLE`, `IDEMPOTENCY_KEY_IN_USE`, `CONFLICT` | The request clashes with the current state. |
@@ -116,6 +116,8 @@ The rules:
 - A slot is blocked when it overlaps the professional's time off, or a booking that is `pending` or `confirmed`.
 - Slots of one professional never block another professional.
 - Only times from 1 hour to 60 days ahead are listed.
+- When the unit moves its clocks, a repeated local time means its first occurrence, and a skipped one moves forward by the same amount.
+- Dates and instants outside the years 1900 to 2999 return `400 VALIDATION_FAILED`.
 
 ## Bookings
 
