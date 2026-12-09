@@ -89,13 +89,9 @@ export const daysBetween = (from: string, to: string): number =>
   (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
 
 /** Every calendar date from `from` to `to`, both included. */
-export const listDates = (from: string, to: string): string[] => {
-  const dates: string[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) {
-    dates.push(date);
-  }
-  return dates;
-};
+// Counted, not compared as text: after 9999-12-31 the next date sorts before it and a text loop never ends.
+export const listDates = (from: string, to: string): string[] =>
+  Array.from({ length: Math.max(0, daysBetween(from, to) + 1) }, (_, day) => addDays(from, day));
 
 /** 0 for Sunday to 6 for Saturday, the same numbering as `schedules.weekday`. */
 export const weekdayOf = (date: string): number => new Date(Date.parse(`${date}T00:00:00Z`)).getUTCDay();

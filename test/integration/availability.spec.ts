@@ -45,6 +45,18 @@ describe('RF-01 free times', () => {
   });
 });
 
+describe('dates at the edge of the calendar', () => {
+  it('answers 400 instead of looping or failing', async () => {
+    for (const date of ['0000-01-01', '9999-12-31']) {
+      await admin.get(`/units/${lisbon.unitId}/availability?from=${date}&to=${date}`).expect(400);
+    }
+    const client = await api.as(lisbon.clientId);
+    for (const startsAt of ['0000-01-01T00:00:00Z', '9999-12-31T23:59:59-12:00']) {
+      await client.book(bookingFor(lisbon, startsAt)).expect(400);
+    }
+  });
+});
+
 describe('RF-02 offsets', () => {
   it('keeps 9h local across the Lisbon change on 2027-03-28', async () => {
     expect((await startsOn(admin, lisbon, '2027-03-27'))[0]).toBe('2027-03-27T09:00:00+00:00');

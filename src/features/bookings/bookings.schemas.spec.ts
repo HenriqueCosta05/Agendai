@@ -7,6 +7,12 @@ describe('booking schemas', () => {
     expect(rescheduleBookingSchema.safeParse({ startsAt: '2027-03-29T09:00:00+01:00' }).success).toBe(true);
   });
 
+  it('refuses years that date arithmetic and the database cannot handle', () => {
+    for (const startsAt of ['0000-01-01T00:00:00Z', '9999-12-31T23:59:59-12:00']) {
+      expect(rescheduleBookingSchema.safeParse({ startsAt }).success).toBe(false);
+    }
+  });
+
   it('limits a listing to 31 days, in order', () => {
     const from = '2027-03-01T00:00:00Z';
 

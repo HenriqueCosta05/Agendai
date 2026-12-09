@@ -41,6 +41,11 @@ describe('calendar dates', () => {
     expect(listDates('2026-02-28', '2026-03-01')).toEqual(['2026-02-28', '2026-03-01']);
   });
 
+  it('ends at the last four-digit date, and lists nothing backwards', () => {
+    expect(listDates('9999-12-30', '9999-12-31')).toEqual(['9999-12-30', '9999-12-31']);
+    expect(listDates('2026-03-02', '2026-03-01')).toEqual([]);
+  });
+
   it('moves across month and year ends', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
