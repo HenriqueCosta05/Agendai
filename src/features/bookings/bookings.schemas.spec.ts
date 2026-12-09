@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { listBookingsSchema, rescheduleBookingSchema } from './bookings.schemas.js';
+import { createBookingSchema, listBookingsSchema, rescheduleBookingSchema } from './bookings.schemas.js';
 
 describe('booking schemas', () => {
+  it('writes ids in lower case, as the database returns them', () => {
+    const upper = '6F1F6A7E-2B0E-4F6A-9D0A-1F2B3C4D5E6F';
+    const body = { professionalId: upper, serviceId: upper, clientId: upper, startsAt: '2027-03-29T09:00:00Z' };
+
+    expect(createBookingSchema.parse(body).clientId).toBe(upper.toLowerCase());
+  });
+
   it('requires an offset on the start', () => {
     expect(rescheduleBookingSchema.safeParse({ startsAt: '2027-03-29T09:00:00' }).success).toBe(false);
     expect(rescheduleBookingSchema.safeParse({ startsAt: '2027-03-29T09:00:00+01:00' }).success).toBe(true);

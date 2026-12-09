@@ -63,6 +63,12 @@ describe('RF-07 who books for whom', () => {
     expect(created.body.clientId).toBe(studio.otherClientId);
   });
 
+  it("accepts the client's own id in upper case", async () => {
+    const body = { ...at('2027-04-08', '09:00'), clientId: studio.clientId.toUpperCase() };
+
+    await client.book(body).expect(201);
+  });
+
   it('does not let a professional create a booking', async () => {
     const professional = await api.as(studio.professional.userId);
 
@@ -105,7 +111,9 @@ describe('RNF-02 problem details', () => {
     const broken = await request(server).post('/bookings').set('Content-Type', 'application/json').send('{');
     expectProblem(broken, 400, 'BAD_REQUEST');
     const anonymous = await request(server).get('/bookings');
-    expectProblem(anonymous, 401, anonymous.body.code);
+    expectProblem(anonymous, 401, 'MISSING_CREDENTIALS');
+    const forged = await request(server).get('/bookings').set('Authorization', 'Bearer x.y.z');
+    expectProblem(forged, 401, 'UNAUTHORIZED');
     expect(anonymous.headers['www-authenticate']).toContain('Bearer');
   });
 

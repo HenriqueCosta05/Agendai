@@ -3,10 +3,13 @@ import { instant } from '../../shared/time/date-range.schema.js';
 
 const MAX_LIST_RANGE_MS = 31 * 24 * 60 * 60 * 1000;
 
+// Lower-cased as PostgreSQL writes them, so comparing ids and keying locks on them agrees with the database.
+const id = z.uuid().toLowerCase();
+
 export const createBookingSchema = z.object({
-  professionalId: z.uuid(),
-  serviceId: z.uuid(),
-  clientId: z.uuid().optional(),
+  professionalId: id,
+  serviceId: id,
+  clientId: id.optional(),
   startsAt: instant,
 });
 

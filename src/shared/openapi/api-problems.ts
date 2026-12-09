@@ -38,7 +38,11 @@ const responseFor = (status: number, group: ProblemExample[]) =>
     },
   });
 
-export const ApiProblems = (...problems: ProblemExample[]) => {
+// A request without a token is refused with its own code, so it is listed wherever a bad token is.
+const missingToken: ProblemExample = [401, 'MISSING_CREDENTIALS', 'Unauthorized'];
+
+export const ApiProblems = (...listed: ProblemExample[]) => {
+  const problems = listed.includes(unauthenticated) ? [...listed, missingToken] : listed;
   const statuses = [...new Set(problems.map(([status]) => status))];
   return applyDecorators(
     ...statuses.map((status) =>

@@ -51,6 +51,30 @@ describe('RF-05 Idempotency-Key', () => {
     expect((await client.book(at('11:00'), '').expect(400)).body.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
   });
 
+  it('keeps the outcome for 24 hours, a refusal included', async () => {
+    await api.db.delete(idempotencyKeys);
+    const key = randomUUID();
+    const first = await client.book(at('09:00'), key).expect(409);
+
+    const retry = await client.book(at('09:00'), key).expect(409);
+
+    expect(retry.body).toEqual(first.body);
+    expect(retry.headers['content-type']).toContain('application/problem+json');
+    const [{ expiresAt }] = await api.db.select().from(idempotencyKeys);
+    expect((expiresAt.getTime() - Date.now()) / 3_600_000).toBeCloseTo(24, 1);
+  });
+
+  it('creates one booking when the same key arrives many times at once', async () => {
+    const key = randomUUID();
+    const body = bookingFor(studio, '2027-04-07T09:00:00+01:00');
+
+    const responses = await Promise.all(Array.from({ length: 10 }, () => client.book(body, key)));
+
+    const codes = responses.map((response) => response.body.code ?? response.status);
+    expect(codes.filter((code) => code !== 201 && code !== 'IDEMPOTENCY_KEY_IN_USE')).toEqual([]);
+    expect(await bookingsWithKey(key)).toHaveLength(1);
+  });
+
   it('returns the booking when the record was lost after the insert, as after a crash', async () => {
     const key = randomUUID();
     const first = await client.book(at('11:00'), key).expect(201);

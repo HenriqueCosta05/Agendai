@@ -21,6 +21,7 @@ const badId: ProblemExample = [400, 'BAD_REQUEST', 'Validation failed (uuid is e
 
 const createProblems: ProblemExample[] = [
   invalidRequest,
+  [400, 'BAD_REQUEST', 'The body is not valid JSON'],
   [400, 'CLIENT_ID_REQUIRED', 'clientId is required when booking for someone else'],
   [400, 'IDEMPOTENCY_KEY_REQUIRED', 'The Idempotency-Key header is required'],
   [400, 'IDEMPOTENCY_KEY_INVALID', 'The Idempotency-Key header must be a UUID'],

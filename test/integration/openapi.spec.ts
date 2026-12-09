@@ -30,6 +30,7 @@ describe('OpenAPI', () => {
       expect(statuses).toContain('401');
     }
     expect(JSON.stringify(paths['/bookings'].post)).toContain('IDEMPOTENCY_MISMATCH');
+    expect(JSON.stringify(paths['/bookings'].get)).toContain('MISSING_CREDENTIALS');
   });
 
   it('takes the request body and query from the validation schemas', () => {
