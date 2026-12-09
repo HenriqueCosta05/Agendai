@@ -57,12 +57,14 @@ const zoneOffsetAt = (instant: number, timeZone: string): number => {
   return offset;
 };
 
+// RFC 5545 rule for DST: a repeated time is its first occurrence, and a skipped one moves forward by the gap.
 /** The instant at which a time zone's wall clock reads `date` (YYYY-MM-DD) and `time` (HH:MM or HH:MM:SS). */
 export const zonedToInstant = (date: string, time: string, timeZone: string): Date => {
   const wallClock = Date.parse(`${date}T${time}Z`);
-  const firstGuess = wallClock - zoneOffsetAt(wallClock, timeZone);
-  // The offset can differ at the guessed instant (DST), so it is read again there.
-  return new Date(wallClock - zoneOffsetAt(firstGuess, timeZone));
+  const earlier = zoneOffsetAt(wallClock - DAY_MS, timeZone);
+  const later = zoneOffsetAt(wallClock + DAY_MS, timeZone);
+  const isReal = (offset: number) => zoneOffsetAt(wallClock - offset, timeZone) === offset;
+  return new Date(wallClock - (isReal(earlier) || !isReal(later) ? earlier : later));
 };
 
 const two = (value: number) => String(value).padStart(2, '0');

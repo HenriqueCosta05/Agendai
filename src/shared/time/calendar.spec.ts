@@ -13,6 +13,29 @@ describe('zonedToInstant', () => {
   });
 });
 
+const wall = (zone: string, date: string, time: string) => toZonedIso(zonedToInstant(date, time, zone), zone);
+
+describe('daylight saving edges', () => {
+  it.each([
+    ['Europe/Lisbon', '2027-03-28', '01:30', '2027-03-28T02:30:00+01:00'],
+    ['America/New_York', '2027-03-14', '02:30', '2027-03-14T03:30:00-04:00'],
+    ['America/Santiago', '2027-09-05', '00:00', '2027-09-05T01:00:00-03:00'],
+  ])('moves a time %s skips on %s forward', (zone, date, time, expected) => {
+    expect(wall(zone, date, time)).toBe(expected);
+  });
+
+  it.each([
+    ['Europe/Lisbon', '2027-10-31', '2027-10-31T01:30:00+01:00'],
+    ['America/New_York', '2027-11-07', '2027-11-07T01:30:00-04:00'],
+  ])('takes the first occurrence of a time %s repeats', (zone, date, expected) => {
+    expect(wall(zone, date, '01:30')).toBe(expected);
+  });
+
+  it('keeps 9h local after Lisbon moves its clocks back', () => {
+    expect(wall('Europe/Lisbon', '2027-10-31', '09:00')).toBe('2027-10-31T09:00:00+00:00');
+  });
+});
+
 describe('zoned output', () => {
   it('writes the wall clock with the offset of the zone', () => {
     const instant = new Date('2027-03-02T12:00:00Z');
