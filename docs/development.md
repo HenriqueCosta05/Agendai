@@ -31,6 +31,7 @@ npm run start:dev -- --env-file .env
 | `npm run start:dev` | Runs the API with reload on change. |
 | `npm run build` | Compiles `src/` into `dist/`. |
 | `npm test` | Runs the unit and smoke tests with Vitest. |
+| `npm run test:integration` | Runs the tests against a disposable PostgreSQL. Needs Docker. |
 | `npm run lint` | Runs ESLint, including the complexity, depth, parameter and security rules. |
 | `npm run typecheck` | Runs the TypeScript compiler without emitting files. |
 | `npm run complexity` | Checks the cyclomatic complexity of each function in `src/`. |
@@ -90,4 +91,9 @@ The receipts that Archify writes live in `docs/diagrams/.archify/`, which is ign
 
 ## Tests
 
-The current tests are unit tests and an HTTP smoke test that runs without a database. They do not yet exercise PostgreSQL. The continuous integration pipeline and the integration tests against a real database are still to be written.
+There are two suites:
+
+- `npm test` runs the unit tests and an HTTP smoke test. Neither needs a database, and both are part of the gate.
+- `npm run test:integration` starts `postgres:17.12-alpine` through Testcontainers, applies every migration to the empty database and runs `test/integration/`. The suite includes the latency measurement over 10,000 bookings, whose result is printed.
+
+The workflow in `.github/workflows/ci.yml` runs the gate, the build, the integration suite and the migrations on every pull request and on pushes to `main`.

@@ -1,5 +1,5 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
@@ -7,13 +7,18 @@ import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { AuthModule } from './features/auth/auth.module.js';
 import { AvailabilityModule } from './features/availability/availability.module.js';
+import { BookingsModule } from './features/bookings/bookings.module.js';
 import { MetricsModule } from './features/metrics/metrics.module.js';
 import { ProfessionalsModule } from './features/professionals/professionals.module.js';
 import { ServicesModule } from './features/services/services.module.js';
 import { UnitsModule } from './features/units/units.module.js';
 import { UsersModule } from './features/users/users.module.js';
 import { validateEnv, type Env } from './shared/config/env.schema.js';
+import { ProblemDetailsFilter } from './shared/errors/problem-details.filter.js';
+import { IdempotencyStoreModule } from './shared/idempotency/idempotency-store.module.js';
 import { ObserveModule } from './shared/observe/observe.js';
+import { TimeModule } from './shared/time/time.module.js';
+import { TracingModule } from './shared/tracing/tracing.module.js';
 
 @Module({
   imports: [
@@ -46,14 +51,21 @@ import { ObserveModule } from './shared/observe/observe.js';
       }),
     }),
     AuthorizationModule.forRoot(),
+    TimeModule,
+    TracingModule,
+    IdempotencyStoreModule,
     UsersModule,
     AuthModule,
     UnitsModule,
     AvailabilityModule,
+    BookingsModule,
     ServicesModule,
     ProfessionalsModule,
     MetricsModule,
   ],
-  providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
+  providers: [
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+    { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+  ],
 })
 export class AppModule {}

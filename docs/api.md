@@ -4,30 +4,39 @@ description: How to call the Agendai HTTP API, with examples for sign-up, creati
 
 # API
 
-The API speaks JSON over HTTP. Request bodies are validated with Zod, and an invalid body returns `400 Bad Request`. Every route except the authentication endpoints and `GET /metrics` needs an access token in the `Authorization` header. The full list of routes, with access rules and body schemas, is in the [generated endpoint reference](generated/endpoints.md).
+The API speaks JSON over HTTP. Request bodies are validated with Zod, and an invalid body returns `400`. Every route except the authentication endpoints and `GET /metrics` needs an access token in the `Authorization` header. The full list of routes, with access rules and body schemas, is in the [generated endpoint reference](generated/endpoints.md).
 
 ## Conventions
 
 - Identifiers are UUIDs. A malformed identifier in the path returns `400 Bad Request`.
-- Lists return every row of the caller's tenant, sorted by name. The API has no pagination yet.
+- Unit, service and professional lists return every row of the caller's tenant, sorted by name. The API has no pagination yet.
 - Each resource follows the same pattern: `GET` a list, `GET` one record, `POST` to create, `PATCH` to change, and `DELETE` to remove. `PATCH` requires at least one field.
 - A record that belongs to another tenant looks the same as one that does not exist. Both return `404 Not Found`.
 
 ## Errors
 
-Errors use the standard NestJS body, which has a message, the status name and the status code:
+Every error is an `application/problem+json` body (RFC 9457). `code` is stable, so match on `code` rather than on `detail`. Validation failures also list each issue in `errors`.
 
 ```json
-{ "message": "Unit not found", "error": "Not Found", "statusCode": 404 }
+{
+  "type": "urn:agendai:problem:slot-taken",
+  "title": "Conflict",
+  "status": 409,
+  "code": "SLOT_TAKEN",
+  "detail": "The professional already has a booking at that time"
+}
 ```
 
-| Status | When it happens |
+| Status and codes | When it happens |
 | --- | --- |
-| `400 Bad Request` | The body or a path parameter fails validation, or a referenced unit or user does not belong to the tenant. |
-| `401 Unauthorized` | The access token is missing, malformed, expired, or belongs to a user who no longer exists. |
-| `403 Forbidden` | The caller is signed in but lacks the role the route requires. |
-| `404 Not Found` | The record does not exist in the caller's tenant. |
-| `409 Conflict` | The email is already registered, the user is already a professional, or the record is still referenced by other rows. |
+| `400`: `VALIDATION_FAILED`, `BAD_REQUEST`, `CLIENT_ID_REQUIRED`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_INVALID` | The request is malformed or incomplete. |
+| `401`: `UNAUTHORIZED` or a token error code | The access token is missing, expired or not accepted. |
+| `403`: `FORBIDDEN` | The role does not allow the action. |
+| `404`: `NOT_FOUND` | The record does not exist, or the caller may not see it. |
+| `409`: `SLOT_TAKEN`, `BOOKING_NOT_RESCHEDULABLE`, `IDEMPOTENCY_KEY_IN_USE`, `CONFLICT` | The request clashes with the current state. |
+| `422`: `OUTSIDE_SCHEDULE`, `OUTSIDE_BOOKING_WINDOW`, `IDEMPOTENCY_MISMATCH` | The request is well formed and cannot be carried out. |
+
+Every response carries `x-request-id`. Send your own (up to 128 letters, digits, `.`, `_`, `:` or `-`) to follow a request through the logs and traces. The interactive description of the API is at `/docs`.
 
 ## First requests
 
@@ -79,13 +88,13 @@ curl -s "$API/units" -H "authorization: Bearer $ACCESS_TOKEN"
 
 ## Availability
 
-`GET /units/:id/availability?from=YYYY-MM-DD&to=YYYY-MM-DD` returns the free slots of each individual service (capacity 1) in the unit. Both dates are local to the unit's timezone and included. The range can cover at most 31 days.
+`GET /units/:id/availability?from=YYYY-MM-DD&to=YYYY-MM-DD` returns the free slots of each individual service (capacity 1) in the unit. Add `serviceId` to ask for one service. Both dates are local to the unit's timezone and included. The range can cover at most 31 days.
 
 ```bash
-curl -s "$API/units/$UNIT_ID/availability?from=2026-03-02&to=2026-03-02" -H "authorization: Bearer $ACCESS_TOKEN"
+curl -s "$API/units/$UNIT_ID/availability?from=2027-03-29&to=2027-03-29" -H "authorization: Bearer $ACCESS_TOKEN"
 ```
 
-Each service lists its slots, one per professional and start time, with `startsAt` and `endsAt` in UTC. `endsAt` is the end of the service, and the buffer after it is not included.
+Each service lists its slots, one per professional and start time, in ISO 8601 with the unit's offset. `endsAt` is the end of the service, and the buffer after it is not included.
 
 ```json
 [
@@ -94,9 +103,7 @@ Each service lists its slots, one per professional and start time, with `startsA
     "serviceName": "Haircut",
     "durationMin": 50,
     "bufferMin": 10,
-    "slots": [
-      { "professionalId": "...", "startsAt": "2026-03-02T12:00:00.000Z", "endsAt": "2026-03-02T12:50:00.000Z" }
-    ]
+    "slots": [{ "professionalId": "...", "startsAt": "2027-03-29T09:00:00+01:00", "endsAt": "2027-03-29T09:50:00+01:00" }]
   }
 ]
 ```
@@ -106,9 +113,37 @@ The rules:
 - A professional's weekly schedule gives the working windows, read in the unit's timezone.
 - Slots follow each other every `durationMin + bufferMin` minutes, starting at the beginning of each window. A 09:00 to 12:00 window with a 50 minute service and a 10 minute buffer gives 09:00, 10:00 and 11:00.
 - A slot is offered only when its service and buffer both fit inside the window.
-- A slot is blocked when it overlaps the professional's time off, or a booking that is `pending` or `confirmed`. The booking's period must cover its service and buffer.
+- A slot is blocked when it overlaps the professional's time off, or a booking that is `pending` or `confirmed`.
 - Slots of one professional never block another professional.
-- Slots in the past are not filtered out yet.
+- Only times from 1 hour to 60 days ahead are listed.
+
+## Bookings
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /bookings` | Creates a confirmed booking, for a `client` or an `admin`. A client books for themself, and an admin sends `clientId`. |
+| `PATCH /bookings/:id/reschedule` | Moves an upcoming booking to another time of the same professional, for a `client` or an `admin`. |
+| `GET /bookings?from=&to=` | Lists bookings that overlap the period (instants with offset, at most 31 days), for any role. |
+| `GET /bookings/:id` | Reads one booking, for any role. |
+
+An admin sees every booking of the tenant, a client only their own, and a professional only their own agenda.
+
+```bash
+curl -s "$API/bookings" \
+  -H "authorization: Bearer $ACCESS_TOKEN" \
+  -H "idempotency-key: $(uuidgen)" \
+  -H 'content-type: application/json' \
+  -d '{"professionalId":"...","serviceId":"...","clientId":"...","startsAt":"2027-03-29T09:00:00+01:00"}'
+```
+
+The booking rules:
+
+- `startsAt` needs an offset or `Z`, and must be a start that availability offers for that service. Other times return `422 OUTSIDE_SCHEDULE`.
+- The start must be from 1 hour to 60 days ahead, or the answer is `422 OUTSIDE_BOOKING_WINDOW`.
+- Two requests for the same time cannot both succeed. The loser receives `409 SLOT_TAKEN`.
+- `Idempotency-Key` is a UUID that identifies one attempt. Retrying with the same key and body returns the first outcome for 24 hours, including a `409`. Use a new key to try again.
+- The same key with another body returns `422 IDEMPOTENCY_MISMATCH`.
+- A rescheduled booking keeps its length. A past or inactive booking returns `409 BOOKING_NOT_RESCHEDULABLE`.
 
 ## Metrics
 

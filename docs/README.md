@@ -14,6 +14,7 @@ Agendai is a multi-tenant scheduling API for clinics. Each clinic is a tenant, a
 | [Data model](data-model.md) | Learn what each table holds and which rules the database enforces. |
 | [Authentication](authentication.md) | Sign in, rotate refresh tokens and follow how a request is authorized. |
 | [API](api.md) | Call the endpoints with examples, and read the error responses. |
+| [ADR 0001](adr/0001-exclusion-constraint.md) | Learn why an exclusion constraint prevents double bookings. |
 | [Operations](operations.md) | Run the Docker Compose stack, apply migrations and configure the environment. |
 | [Observability](observability.md) | Read the Prometheus metrics and connect the NestJS Observe telemetry. |
 | [Monitoring queries](monitoring.md) | Query request traffic, errors, latency and Node.js processing in Prometheus. |

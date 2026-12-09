@@ -1,0 +1,42 @@
+import { activeBookingStatuses } from '../../shared/database/ranges.js';
+import { problem } from '../../shared/errors/problem.js';
+import { isWithinBookingWindow } from '../../shared/time/booking-window.js';
+import type { User } from '../users/user.js';
+import type { BookingRecord } from './booking.view.js';
+
+/** The client a booking is for: a client books for themself, an admin names one. */
+export const resolveClientId = (user: User, requested?: string): string => {
+  if (user.role === 'client') {
+    if (requested && requested !== user.id) {
+      throw problem(403, 'FORBIDDEN', 'A client can only book for themself');
+    }
+    return user.id;
+  }
+  if (!requested) {
+    throw problem(400, 'CLIENT_ID_REQUIRED', 'clientId is required when booking for someone else');
+  }
+  return requested;
+};
+
+export const assertWithinWindow = (startsAt: Date, now: Date) => {
+  if (!isWithinBookingWindow(startsAt, now)) {
+    throw problem(422, 'OUTSIDE_BOOKING_WINDOW', 'Book at least 1 hour and at most 60 days ahead');
+  }
+};
+
+export const outsideSchedule = () =>
+  problem(422, 'OUTSIDE_SCHEDULE', "The start is not a time the professional's schedule offers");
+
+export const slotTaken = () => problem(409, 'SLOT_TAKEN', 'The professional already has a booking at that time');
+
+const isActive = (status: BookingRecord['status']) => (activeBookingStatuses as readonly string[]).includes(status);
+
+// A booking from before services were recorded cannot be updated: the database now requires one.
+export const assertReschedulable = (booking: BookingRecord, now: Date) => {
+  if (!isActive(booking.status) || booking.startsAt <= now || !booking.serviceId) {
+    throw problem(409, 'BOOKING_NOT_RESCHEDULABLE', 'Only an upcoming, active booking can be rescheduled');
+  }
+};
+
+export const serviceMinutes = (booking: BookingRecord) =>
+  (booking.blockedUntil.getTime() - booking.startsAt.getTime()) / 60_000 - booking.bufferMin;

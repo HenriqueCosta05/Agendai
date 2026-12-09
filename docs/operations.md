@@ -56,7 +56,7 @@ Two rules keep the history safe:
 - Never edit a migration that has been applied to any database. Write a new migration instead.
 - Drizzle generates `ALTER TABLE ... ADD COLUMN ... NOT NULL` without a backfill. If the table can hold rows, edit the generated file so it adds the column as nullable, fills it, and then sets `NOT NULL`. The `tenant_id_on_child_tables` migration shows that pattern.
 
-Some constraints cannot be written in the Drizzle schema. The `booking_constraints` migration is hand-written and creates the booking exclusion constraint. `drizzle-kit generate` does not know about it, so keep it when you regenerate the snapshot.
+Some constraints cannot be written in the Drizzle schema. The `booking_constraints` migration is hand-written and creates the booking exclusion constraint, and `sprint_2_booking` ends with a hand-added `NOT VALID` check. `drizzle-kit generate` does not know about it, so keep it when you regenerate the snapshot.
 
 ## Local development with a database container
 
@@ -72,9 +72,9 @@ The host uses `DATABASE_URL` (pointing at `localhost`), and the containers use `
 
 ## Exposure
 
-The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API, and `GET /metrics` is public.
+The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API, and `GET /metrics` and the API description at `/docs` are public.
 
-For a shared machine or a server, change the API port to `127.0.0.1:3000:3000` and put a reverse proxy with TLS in front of it. Keep `/metrics` on the internal network, or block that path at the proxy.
+For a shared machine or a server, change the API port to `127.0.0.1:3000:3000` and put a reverse proxy with TLS in front of it. Keep `/metrics` on the internal network, or block that path at the proxy. Block `/docs` and `/docs-json` there too, unless the description is meant to be public.
 
 ## Telemetry in the container
 

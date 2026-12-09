@@ -10,4 +10,9 @@ export class AccessPolicy {
   manage(user: User | null) {
     return user?.role === 'admin';
   }
+
+  /** Creating and rescheduling bookings. A professional only reads their own agenda. */
+  book(user: User | null) {
+    return user?.role === 'admin' || user?.role === 'client';
+  }
 }

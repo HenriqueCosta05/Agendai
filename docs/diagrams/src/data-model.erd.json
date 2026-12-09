@@ -46,8 +46,18 @@
           "references": "users.id"
         },
         {
+          "name": "service_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "services.id"
+        },
+        {
           "name": "period",
           "type": "tstzrange"
+        },
+        {
+          "name": "buffer_min",
+          "type": "integer"
         },
         {
           "name": "status",
@@ -94,6 +104,36 @@
         {
           "name": "capacity",
           "type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "idempotency_keys",
+      "label": "idempotency_keys",
+      "tag": "platform",
+      "row": 2,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "key",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "fingerprint",
+          "type": "text"
+        },
+        {
+          "name": "owner",
+          "type": "text"
+        },
+        {
+          "name": "response",
+          "type": "json"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz"
         }
       ]
     },
@@ -484,6 +524,15 @@
       "fromCardinality": "many",
       "toCardinality": "one",
       "fromOptional": false
+    },
+    {
+      "id": "bookings_service_id",
+      "from": "bookings",
+      "to": "services",
+      "label": "service_id",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
     },
     {
       "id": "class_sessions_service_id",

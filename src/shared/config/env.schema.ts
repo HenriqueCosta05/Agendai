@@ -13,6 +13,11 @@ export const envSchema = z.object({
     .string()
     .optional()
     .describe('NestJS Observe application secret, paired with OBSERVE_APP_KEY.'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z
+    .string()
+    .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')
+    .optional()
+    .describe('Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported.'),
 });
 
 export type Env = z.infer<typeof envSchema>;

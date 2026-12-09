@@ -34,6 +34,7 @@ services:
       PORT: '3000'
       DATABASE_URL: ${DOCKER_DATABASE_URL?set DOCKER_DATABASE_URL in .env}
       JWT_SECRET: ${JWT_SECRET?set JWT_SECRET in .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - '3000:3000'
     depends_on:

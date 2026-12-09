@@ -16,3 +16,4 @@ The API validates these variables when it starts and refuses to boot when a requ
 | `JWT_SECRET` | Yes | None | string | Secret that signs access tokens. Use at least 32 characters. |
 | `OBSERVE_APP_KEY` | No | None | string | NestJS Observe application key. Without it no telemetry is sent. |
 | `OBSERVE_APP_SECRET` | No | None | string | NestJS Observe application secret, paired with OBSERVE_APP_KEY. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | None | string | Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported. |
