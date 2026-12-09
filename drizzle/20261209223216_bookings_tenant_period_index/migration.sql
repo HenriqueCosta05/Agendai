@@ -1,0 +1,1 @@
+CREATE INDEX "bookings_tenant_period_idx" ON "bookings" USING gist ("tenant_id","period");

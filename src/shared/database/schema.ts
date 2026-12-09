@@ -166,6 +166,8 @@ export const bookings = pgTable(
   (table) => [
     index('bookings_professional_id_idx').on(table.professionalId),
     index('bookings_client_id_idx').on(table.clientId),
+    // Serves the tenant's listing by period. Without it no index of this table starts with tenant_id.
+    index('bookings_tenant_period_idx').using('gist', table.tenantId, table.period),
     check('bookings_buffer_non_negative', sql`${table.bufferMin} >= 0`),
   ],
 );

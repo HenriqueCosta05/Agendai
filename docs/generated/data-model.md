@@ -27,7 +27,7 @@ The schema has 13 tables. Keys: `PK` is the primary key, `FK` a foreign key and 
 
 **Unique constraints:** None
 
-**Indexes:** `bookings_professional_id_idx`, `bookings_client_id_idx`
+**Indexes:** `bookings_professional_id_idx`, `bookings_client_id_idx`, `bookings_tenant_period_idx`
 
 **Check constraints:** `bookings_buffer_non_negative`
 
