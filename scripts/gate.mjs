@@ -91,7 +91,7 @@ const lintErrors = (lines) =>
 // Test runners bury the reason among banners and stacks, so only the lines that name it are kept.
 const essential = ({ name, output }) => {
   const lines = output.split('\n').filter((line) => line.trim());
-  const telling = /FAIL|✗|×|Error|Expected|Received|expected|❯ \S+\.spec\.ts:\d|Tests +\d/;
+  const telling = /FAIL|✗|×|Error|expected|❯ \S+\.spec\.ts:\d|Tests +\d/;
   let kept = lines;
   if (name === 'tests') kept = lines.filter((line) => telling.test(line));
   if (name === 'lint') kept = lintErrors(lines);

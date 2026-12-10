@@ -11,7 +11,7 @@ rel="${file#"$PROJECT_DIR"/}"
 
 command -v node >/dev/null 2>&1 && node -v >/dev/null 2>&1 || deny "Gate: a working node was not found in PATH; the checks cannot run."
 
-# Secrets are refused before they reach the disk, in any file, docs and tooling included.
+# Secrets are refused before they reach the disk, tooling included. The patterns skip .md and .example files.
 if secret_out="$(printf '%s' "$input" | node scripts/review-best-practices.mjs --stdin "$rel" 2>&1)"; then :; else
   deny "Secret check refused the write: $secret_out"
 fi
