@@ -127,11 +127,14 @@ const summary = ({ name, output }) => {
 };
 
 mkdirSync(LOG_DIR, { recursive: true });
-const passed = [];
+const results = [];
 for (const check of scoped ? changedChecks() : fullChecks()) {
-  const result = run(check);
-  // Writing the file a failure points at is how it gets fixed, so that write is let through.
-  if (!result.ok && !(target && result.output.includes(target))) fail(result);
-  passed.push(result);
+  results.push(run(check));
+  // Commit and CI stop at the first failure. Before a write, every check runs to find who points at the file.
+  if (!scoped && !results.at(-1).ok) break;
 }
-console.log(`gate ok: ${passed.map(summary).join(', ') || 'nothing to check'}`);
+const failed = results.filter((result) => !result.ok);
+// Writing a file that some failure points at is how it gets fixed, so that write is let through.
+const isTheFix = Boolean(target) && failed.some((result) => result.output.includes(target));
+if (failed.length && !isTheFix) fail(failed[0]);
+console.log(`gate ok: ${results.map(summary).join(', ') || 'nothing to check'}`);

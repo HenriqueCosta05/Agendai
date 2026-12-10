@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1052 1020" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-tree-ui="" data-tree-direction="down" data-reader-fit="intrinsic-height" data-reader-min-text="10" style="--flow-cycle: 5.395s; width: 1052px; height: 1020px; min-width: 0px;" width="1052" height="1020" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
+<svg viewBox="0 0 1052 1186" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-tree-ui="" data-tree-direction="down" data-reader-fit="intrinsic-height" data-reader-min-text="10" style="--flow-cycle: 5.395s; width: 1052px; height: 1186px; min-width: 0px;" width="1052" height="1186" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -665,6 +665,28 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   27.806% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   44.49%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
+@keyframes archify-relay-comet-20 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.224% { opacity: var(--flow-peak, 0.9); }
+  27.806% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  30.772%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-20 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  27.806% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  44.49%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-21 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.224% { opacity: var(--flow-peak, 0.9); }
+  27.806% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  30.772%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-21 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  27.806% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  44.49%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
@@ -791,6 +813,18 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   59.589%, 65.15% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   79.609% { filter: var(--ambient-node-base-filter, none); }
 }
+@keyframes archify-relay-node-21 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  57.364% { filter: var(--ambient-node-base-filter, none); }
+  59.589%, 65.15% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  79.609% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-22 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  57.364% { filter: var(--ambient-node-base-filter, none); }
+  59.589%, 65.15% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  79.609% { filter: var(--ambient-node-base-filter, none); }
+}
 svg[data-tree-ui] .tree-hue-root { --tree-hue: var(--text-muted); --tree-wash: transparent; }
 svg[data-tree-ui] .tree-hue-backend { --tree-hue: var(--backend-stroke); --tree-wash: var(--backend-fill); }
 svg[data-tree-ui] .tree-hue-database { --tree-hue: var(--database-stroke); --tree-wash: var(--database-fill); }
@@ -830,7 +864,7 @@ svg[data-tree-ui] [data-tree-expand-all]:is(:hover, :focus-visible) rect { strok
 svg[data-tree-ui]:not([data-tree-any-collapsed]) [data-tree-expand-all] { display: none; }
 svg[data-tree-ui] [data-node-id][data-emphasis] &gt; :is(.tree-root, .tree-branch, .tree-leaf) { stroke-width: 2.4; }
 :root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; --tree-hue: ; --tree-wash: ; }
-</style><rect x="0" y="0" width="1052" height="1020" fill="#f4f5f7"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="1052" height="1186" fill="#f4f5f7"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1278,11 +1312,13 @@ opened. The complete license is preserved in
         <path data-edge-from="src_shared" data-edge-to="src_shared_config" data-edge-key="12" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,358.5;800,358.5" d="M 784 266 L 784 350.5 Q 784 358.5 792 358.5 L 800 358.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
         <path data-edge-from="src_shared" data-edge-to="src_shared_database" data-edge-key="13" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,441.5;800,441.5" d="M 784 266 L 784 433.5 Q 784 441.5 792 441.5 L 800 441.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
         <path data-edge-from="src_shared" data-edge-to="src_shared_errors" data-edge-key="14" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,524.5;800,524.5" d="M 784 266 L 784 516.5 Q 784 524.5 792 524.5 L 800 524.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
-        <path data-edge-from="src_shared" data-edge-to="src_shared_idempotency" data-edge-key="15" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,607.5;800,607.5" d="M 784 266 L 784 599.5 Q 784 607.5 792 607.5 L 800 607.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
-        <path data-edge-from="src_shared" data-edge-to="src_shared_observe" data-edge-key="16" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,690.5;800,690.5" d="M 784 266 L 784 682.5 Q 784 690.5 792 690.5 L 800 690.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
-        <path data-edge-from="src_shared" data-edge-to="src_shared_openapi" data-edge-key="17" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,773.5;800,773.5" d="M 784 266 L 784 765.5 Q 784 773.5 792 773.5 L 800 773.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
-        <path data-edge-from="src_shared" data-edge-to="src_shared_time" data-edge-key="18" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,856.5;800,856.5" d="M 784 266 L 784 848.5 Q 784 856.5 792 856.5 L 800 856.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
-        <path data-edge-from="src_shared" data-edge-to="src_shared_tracing" data-edge-key="19" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,939.5;800,939.5" d="M 784 266 L 784 931.5 Q 784 939.5 792 939.5 L 800 939.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_http" data-edge-key="15" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,607.5;800,607.5" d="M 784 266 L 784 599.5 Q 784 607.5 792 607.5 L 800 607.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_idempotency" data-edge-key="16" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,690.5;800,690.5" d="M 784 266 L 784 682.5 Q 784 690.5 792 690.5 L 800 690.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_observe" data-edge-key="17" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,773.5;800,773.5" d="M 784 266 L 784 765.5 Q 784 773.5 792 773.5 L 800 773.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_openapi" data-edge-key="18" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,856.5;800,856.5" d="M 784 266 L 784 848.5 Q 784 856.5 792 856.5 L 800 856.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_rate_limit" data-edge-key="19" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,939.5;800,939.5" d="M 784 266 L 784 931.5 Q 784 939.5 792 939.5 L 800 939.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_time" data-edge-key="20" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,1022.5;800,1022.5" d="M 784 266 L 784 1014.5 Q 784 1022.5 792 1022.5 L 800 1022.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
+        <path data-edge-from="src_shared" data-edge-to="src_shared_tracing" data-edge-key="21" data-tree-ancestors="src_shared src" data-composition-points="784,266;784,1105.5;800,1105.5" d="M 784 266 L 784 1097.5 Q 784 1105.5 792 1105.5 L 800 1105.5" class="a-default tree-edge tree-edge-hued tree-hue-frontend" data-animate="edge" style="--step: 2;" stroke-width="1.5"/>
 
         <!-- Nodes -->
         <g id="node-src" data-node-id="src" data-node-label="src/" tabindex="0" role="button" aria-label="Focus src/, NestJS application, Root" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="NestJS application" data-node-context="Root" data-tree-depth="0" class="tree-hue-root">
@@ -1445,66 +1481,86 @@ opened. The complete license is preserved in
           <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="519.5">errors/</tspan></text>
           <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="538.5">RFC 9457 problem details</tspan></text>
         </g>
-        <g id="node-src_shared_idempotency" data-node-id="src_shared_idempotency" data-node-label="idempotency/" tabindex="0" role="button" aria-label="Focus idempotency/, Idempotency-Key store, guard and decorator, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="Idempotency-Key store, guard and decorator" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
-          <title>idempotency/ · Idempotency-Key store, guard and decorator · Leaf</title>
+        <g id="node-src_shared_http" data-node-id="src_shared_http" data-node-label="http/" tabindex="0" role="button" aria-label="Focus http/, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>http/ · Leaf</title>
 
           <rect x="800" y="571" width="220" height="73" rx="10" class="c-mask"/>
           <rect x="800" y="571" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-16;" stroke-width="1"/>
           <path class="tree-accent" d="M 804.5 580 V 635" stroke-width="3" stroke-linecap="round" fill="none"/>
           <circle cx="800" cy="607.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="595.5">idempotency/</tspan></text>
-          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="614.5">Idempotency-Key store, guard</tspan><tspan x="816" y="628.5">and decorator</tspan></text>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="611.5">http/</tspan></text>
+
         </g>
-        <g id="node-src_shared_observe" data-node-id="src_shared_observe" data-node-label="observe/" tabindex="0" role="button" aria-label="Focus observe/, NestJS Observe module and instrument, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="NestJS Observe module and instrument" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
-          <title>observe/ · NestJS Observe module and instrument · Leaf</title>
+        <g id="node-src_shared_idempotency" data-node-id="src_shared_idempotency" data-node-label="idempotency/" tabindex="0" role="button" aria-label="Focus idempotency/, Idempotency-Key store, guard and decorator, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="Idempotency-Key store, guard and decorator" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>idempotency/ · Idempotency-Key store, guard and decorator · Leaf</title>
 
           <rect x="800" y="654" width="220" height="73" rx="10" class="c-mask"/>
           <rect x="800" y="654" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-17;" stroke-width="1"/>
           <path class="tree-accent" d="M 804.5 663 V 718" stroke-width="3" stroke-linecap="round" fill="none"/>
           <circle cx="800" cy="690.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="678.5">observe/</tspan></text>
-          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="697.5">NestJS Observe module and</tspan><tspan x="816" y="711.5">instrument</tspan></text>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="678.5">idempotency/</tspan></text>
+          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="697.5">Idempotency-Key store, guard</tspan><tspan x="816" y="711.5">and decorator</tspan></text>
         </g>
-        <g id="node-src_shared_openapi" data-node-id="src_shared_openapi" data-node-label="openapi/" tabindex="0" role="button" aria-label="Focus openapi/, API description at /docs, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="API description at /docs" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
-          <title>openapi/ · API description at /docs · Leaf</title>
+        <g id="node-src_shared_observe" data-node-id="src_shared_observe" data-node-label="observe/" tabindex="0" role="button" aria-label="Focus observe/, NestJS Observe module and instrument, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="NestJS Observe module and instrument" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>observe/ · NestJS Observe module and instrument · Leaf</title>
 
           <rect x="800" y="737" width="220" height="73" rx="10" class="c-mask"/>
           <rect x="800" y="737" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-18;" stroke-width="1"/>
           <path class="tree-accent" d="M 804.5 746 V 801" stroke-width="3" stroke-linecap="round" fill="none"/>
           <circle cx="800" cy="773.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="768.5">openapi/</tspan></text>
-          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="787.5">API description at /docs</tspan></text>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="761.5">observe/</tspan></text>
+          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="780.5">NestJS Observe module and</tspan><tspan x="816" y="794.5">instrument</tspan></text>
         </g>
-        <g id="node-src_shared_time" data-node-id="src_shared_time" data-node-label="time/" tabindex="0" role="button" aria-label="Focus time/, Time zones, clock and booking window, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="Time zones, clock and booking window" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
-          <title>time/ · Time zones, clock and booking window · Leaf</title>
+        <g id="node-src_shared_openapi" data-node-id="src_shared_openapi" data-node-label="openapi/" tabindex="0" role="button" aria-label="Focus openapi/, API description at /docs, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="API description at /docs" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>openapi/ · API description at /docs · Leaf</title>
 
           <rect x="800" y="820" width="220" height="73" rx="10" class="c-mask"/>
           <rect x="800" y="820" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-19;" stroke-width="1"/>
           <path class="tree-accent" d="M 804.5 829 V 884" stroke-width="3" stroke-linecap="round" fill="none"/>
           <circle cx="800" cy="856.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="844.5">time/</tspan></text>
-          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="863.5">Time zones, clock and booking</tspan><tspan x="816" y="877.5">window</tspan></text>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="851.5">openapi/</tspan></text>
+          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="870.5">API description at /docs</tspan></text>
         </g>
-        <g id="node-src_shared_tracing" data-node-id="src_shared_tracing" data-node-label="tracing/" tabindex="0" role="button" aria-label="Focus tracing/, Request id and OpenTelemetry spans, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="Request id and OpenTelemetry spans" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
-          <title>tracing/ · Request id and OpenTelemetry spans · Leaf</title>
+        <g id="node-src_shared_rate_limit" data-node-id="src_shared_rate_limit" data-node-label="rate-limit/" tabindex="0" role="button" aria-label="Focus rate-limit/, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>rate-limit/ · Leaf</title>
 
           <rect x="800" y="903" width="220" height="73" rx="10" class="c-mask"/>
           <rect x="800" y="903" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-20;" stroke-width="1"/>
           <path class="tree-accent" d="M 804.5 912 V 967" stroke-width="3" stroke-linecap="round" fill="none"/>
           <circle cx="800" cy="939.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="927.5">tracing/</tspan></text>
-          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="946.5">Request id and OpenTelemetry</tspan><tspan x="816" y="960.5">spans</tspan></text>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="943.5">rate-limit/</tspan></text>
+
+        </g>
+        <g id="node-src_shared_time" data-node-id="src_shared_time" data-node-label="time/" tabindex="0" role="button" aria-label="Focus time/, Time zones, clock and booking window, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="Time zones, clock and booking window" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>time/ · Time zones, clock and booking window · Leaf</title>
+
+          <rect x="800" y="986" width="220" height="73" rx="10" class="c-mask"/>
+          <rect x="800" y="986" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-21;" stroke-width="1"/>
+          <path class="tree-accent" d="M 804.5 995 V 1050" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="800" cy="1022.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="1010.5">time/</tspan></text>
+          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="1029.5">Time zones, clock and booking</tspan><tspan x="816" y="1043.5">window</tspan></text>
+        </g>
+        <g id="node-src_shared_tracing" data-node-id="src_shared_tracing" data-node-label="tracing/" tabindex="0" role="button" aria-label="Focus tracing/, Request id and OpenTelemetry spans, Leaf" aria-pressed="false" data-node-kind="external" data-node-sublabel="Request id and OpenTelemetry spans" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="src_shared src" class="tree-hue-frontend">
+          <title>tracing/ · Request id and OpenTelemetry spans · Leaf</title>
+
+          <rect x="800" y="1069" width="220" height="73" rx="10" class="c-mask"/>
+          <rect x="800" y="1069" width="220" height="73" rx="10" class="c-external tree-leaf" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-22;" stroke-width="1"/>
+          <path class="tree-accent" d="M 804.5 1078 V 1133" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="800" cy="1105.5" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="816" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="start"><tspan x="816" y="1093.5">tracing/</tspan></text>
+          <text x="816" class="t-muted tree-sublabel" font-size="11" text-anchor="start"><tspan x="816" y="1112.5">Request id and OpenTelemetry</tspan><tspan x="816" y="1126.5">spans</tspan></text>
         </g>
 
         <!-- Branch toggles -->
-        <g data-tree-toggle="src" data-tree-count="20" data-tree-label-collapse="Collapse src/ (20 below)" data-tree-label-expand="Expand src/ (20 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse src/ (20 below)" class="tree-hue-root">
+        <g data-tree-toggle="src" data-tree-count="22" data-tree-label-collapse="Collapse src/ (22 below)" data-tree-label-expand="Expand src/ (22 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse src/ (22 below)" class="tree-hue-root">
           <circle cx="502" cy="123" r="14.5" class="tree-toggle-hit"/>
           <circle cx="502" cy="123" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
           <path class="tree-toggle-glyph" d="M 498.85 123 H 505.15" stroke-width="1.5" stroke-linecap="round"/>
           <path class="tree-toggle-glyph tree-toggle-plus" d="M 502 119.85 V 126.15" stroke-width="1.5" stroke-linecap="round"/>
           <g class="tree-toggle-count">
             <rect x="512.5" y="115.5" width="23.4" height="15" rx="7.5" class="tree-count-pill"/>
-            <text x="524.2" y="126.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">20</text>
+            <text x="524.2" y="126.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">22</text>
           </g>
         </g>
         <g data-tree-toggle="src_features" data-tree-count="8" data-tree-ancestors="src" data-tree-label-collapse="Collapse features/ (8 below)" data-tree-label-expand="Expand features/ (8 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse features/ (8 below)" class="tree-hue-cloud">
@@ -1517,14 +1573,14 @@ opened. The complete license is preserved in
             <text x="517.1" y="269.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">8</text>
           </g>
         </g>
-        <g data-tree-toggle="src_shared" data-tree-count="8" data-tree-ancestors="src" data-tree-label-collapse="Collapse shared/ (8 below)" data-tree-label-expand="Expand shared/ (8 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse shared/ (8 below)" class="tree-hue-frontend">
+        <g data-tree-toggle="src_shared" data-tree-count="10" data-tree-ancestors="src" data-tree-label-collapse="Collapse shared/ (10 below)" data-tree-label-expand="Expand shared/ (10 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse shared/ (10 below)" class="tree-hue-frontend">
           <circle cx="784" cy="266" r="14.5" class="tree-toggle-hit"/>
           <circle cx="784" cy="266" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
           <path class="tree-toggle-glyph" d="M 780.85 266 H 787.15" stroke-width="1.5" stroke-linecap="round"/>
           <path class="tree-toggle-glyph tree-toggle-plus" d="M 784 262.85 V 269.15" stroke-width="1.5" stroke-linecap="round"/>
           <g class="tree-toggle-count">
-            <rect x="794.5" y="258.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
-            <text x="803.1" y="269.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">8</text>
+            <rect x="794.5" y="258.5" width="23.4" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="806.2" y="269.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">10</text>
           </g>
         </g>
 

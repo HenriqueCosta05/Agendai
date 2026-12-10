@@ -65,6 +65,8 @@ The agent hooks in `.agents/hooks/` run at these moments:
 | After a write | The static review of the written file. |
 | Before a commit and in CI | Every check, on every file. |
 
+A write is let through when one of the failing checks names that file, because it is part of the fix. Commit and CI have no such exception.
+
 A change to `package.json`, `tsconfig.json`, an ESLint or Vitest config or `scripts/`, or a deleted code file, makes the pre-write run cover the whole project. Writes made through a shell command skip the write hooks, and the commit gate catches them.
 
 ## Documentation

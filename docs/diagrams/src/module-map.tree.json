@@ -109,6 +109,11 @@
       "sublabel": "RFC 9457 problem details"
     },
     {
+      "id": "src_shared_http",
+      "label": "http/",
+      "parent": "src_shared"
+    },
+    {
       "id": "src_shared_idempotency",
       "label": "idempotency/",
       "parent": "src_shared",
@@ -125,6 +130,11 @@
       "label": "openapi/",
       "parent": "src_shared",
       "sublabel": "API description at /docs"
+    },
+    {
+      "id": "src_shared_rate_limit",
+      "label": "rate-limit/",
+      "parent": "src_shared"
     },
     {
       "id": "src_shared_time",
