@@ -41,8 +41,11 @@ const responseFor = (status: number, group: ProblemExample[]) =>
 // A request without a token is refused with its own code, so it is listed wherever a bad token is.
 const missingToken: ProblemExample = [401, 'MISSING_CREDENTIALS', 'Unauthorized'];
 
+// Every route is rate limited.
+const tooMany: ProblemExample = [429, 'TOO_MANY_REQUESTS', 'ThrottlerException: Too Many Requests'];
+
 export const ApiProblems = (...listed: ProblemExample[]) => {
-  const problems = listed.includes(unauthenticated) ? [...listed, missingToken] : listed;
+  const problems = [...listed, ...(listed.includes(unauthenticated) ? [missingToken] : []), tooMany];
   const statuses = [...new Set(problems.map(([status]) => status))];
   return applyDecorators(
     ...statuses.map((status) =>

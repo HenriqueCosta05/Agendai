@@ -62,7 +62,10 @@ export const RescheduleBookingDocs = () =>
 
 export const ListBookingsDocs = () =>
   applyDecorators(
-    ApiOperation({ summary: 'Bookings that overlap a period of at most 31 days, as the caller may see them' }),
+    ApiOperation({
+      summary: 'Bookings that overlap a period of at most 31 days, as the caller may see them',
+      description: 'Pages with limit (50 by default, 100 at most) and offset. A page shorter than limit is the last.',
+    }),
     ApiOkResponse({ description: 'Bookings ordered by start', example: [booking] }),
     ApiProblems(invalidRequest, unauthenticated),
   );

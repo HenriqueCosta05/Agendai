@@ -28,6 +28,7 @@ describe('OpenAPI', () => {
       const statuses = Object.keys(operation!.responses);
       expect(statuses.some((status) => status.startsWith('2'))).toBe(true);
       expect(statuses).toContain('401');
+      expect(statuses).toContain('429');
     }
     expect(JSON.stringify(paths['/bookings'].post)).toContain('IDEMPOTENCY_MISMATCH');
     expect(JSON.stringify(paths['/bookings'].get)).toContain('MISSING_CREDENTIALS');
@@ -37,7 +38,9 @@ describe('OpenAPI', () => {
     const { paths } = document();
 
     expect(JSON.stringify(paths['/bookings'].post!.requestBody)).toContain('professionalId');
-    expect(JSON.stringify(paths['/bookings'].get!.parameters)).toContain('"from"');
+    for (const name of ['"from"', '"limit"', '"offset"']) {
+      expect(JSON.stringify(paths['/bookings'].get!.parameters)).toContain(name);
+    }
   });
 
   it('is served at /docs', async () => {

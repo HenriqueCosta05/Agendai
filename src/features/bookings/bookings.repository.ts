@@ -66,10 +66,12 @@ const select = (db: Executor) =>
 export class BookingsRepository {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
-  listVisible(user: User, span: TimeSpan): Promise<BookingRecord[]> {
+  listVisible(user: User, span: TimeSpan, page: { limit: number; offset: number }): Promise<BookingRecord[]> {
     return select(this.db)
       .where(and(visibleTo(this.db, user), overlapping(bookings.period, span)))
-      .orderBy(sql`lower(${bookings.period})`, bookings.id);
+      .orderBy(sql`lower(${bookings.period})`, bookings.id)
+      .limit(page.limit)
+      .offset(page.offset);
   }
 
   async findVisible(user: User, id: string): Promise<BookingRecord | undefined> {

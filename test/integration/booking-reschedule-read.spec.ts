@@ -99,6 +99,18 @@ describe('RF-07 who sees what', () => {
     expect(await idsSeenBy(colleague.professional.userId)).toEqual([]);
   });
 
+  it('pages the list in order, and refuses a page above 100', async () => {
+    const first = await create(client, '2027-04-14', '09:00');
+    const second = await create(client, '2027-04-14', '10:00');
+    const day = '/bookings?from=2027-04-14T00:00:00Z&to=2027-04-15T00:00:00Z';
+    const page = async (query: string) => (await admin.get(`${day}${query}`).expect(200)).body as { id: string }[];
+
+    expect((await page('&limit=1')).map((booking) => booking.id)).toEqual([first.id]);
+    expect((await page('&limit=1&offset=1')).map((booking) => booking.id)).toEqual([second.id]);
+    expect(await page('&offset=2')).toEqual([]);
+    await admin.get(`${day}&limit=101`).expect(400);
+  });
+
   it('does not let a professional reschedule', async () => {
     const booking = await create(client, '2027-04-13', '09:00');
     const professional = await api.as(studio.professional.userId);

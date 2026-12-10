@@ -8,8 +8,8 @@ import type { ListBookingsQuery } from './bookings.schemas.js';
 export class BookingsQueryService {
   constructor(private readonly repository: BookingsRepository) {}
 
-  async list(user: User, { from, to }: ListBookingsQuery): Promise<BookingView[]> {
-    const records = await this.repository.listVisible(user, { start: new Date(from), end: new Date(to) });
+  async list(user: User, { from, to, ...page }: ListBookingsQuery): Promise<BookingView[]> {
+    const records = await this.repository.listVisible(user, { start: new Date(from), end: new Date(to) }, page);
     return records.map(toBookingView);
   }
 

@@ -15,8 +15,12 @@ export const createBookingSchema = z.object({
 
 export const rescheduleBookingSchema = z.object({ startsAt: instant });
 
+// Offset paging: simple, though a booking made or moved between two pages can shift an item across them.
+const limit = z.coerce.number().int().min(1).max(100).default(50);
+const offset = z.coerce.number().int().min(0).max(10_000).default(0);
+
 export const listBookingsSchema = z
-  .object({ from: instant, to: instant })
+  .object({ from: instant, to: instant, limit, offset })
   .refine((range) => Date.parse(range.from) < Date.parse(range.to), { message: '"to" must be after "from"', path: ['to'] })
   .refine((range) => Date.parse(range.to) - Date.parse(range.from) <= MAX_LIST_RANGE_MS, {
     message: 'The range can cover at most 31 days',
