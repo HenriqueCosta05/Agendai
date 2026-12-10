@@ -15,6 +15,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - OpenTelemetry spans for availability and bookings, exported when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and an `x-request-id` header on every response.
 - Integration tests against PostgreSQL (`npm run test:integration`) and a GitHub Actions workflow.
 - ADR 0001 on preventing double bookings with an exclusion constraint.
+- Rate limit per IP and route, 300 requests a minute and 20 under `/auth`, with `429` and `Retry-After`. Counted in memory, so per instance.
+- `limit` and `offset` on `GET /bookings`.
+- The Sprint 2 requirements in `docs/sprint-2-requirements.md`.
 - Project foundation: NestJS 12, PostgreSQL 17 and Docker Compose.
 - Multi-tenant data model: tenants, users, units, services, professionals, schedules, time off, bookings, class sessions, waitlist entries and outbox events.
 - `tenant_id` on `schedules`, `time_off` and `waitlist_entries`, so every business table is tenant-scoped. The migration backfills existing rows from their parent.
@@ -40,6 +43,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Bookings record their service and a copy of its buffer. The unique key on `(tenant_id, idempotency_key)` was replaced by the `idempotency_keys` table.
 - A service used by a booking can no longer be deleted.
 - Dates and instants outside the years 1900 to 2999 are refused with 400.
+- A client can reschedule only at least 1 hour before the current start.
+- `/docs` and `/docs-json` are served in production only with `API_DOCS=true`.
+- `npm run gate` prints short output and also runs the static review.
+- Clients must adapt to the two breaking changes above: see [Moving a client to the new contract](docs/api.md#moving-a-client-to-the-new-contract).
 
 ### Fixed
 
@@ -47,4 +54,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - A local time skipped or repeated by a daylight saving change now resolves the same way in every timezone.
 - Booking ids sent in upper case are accepted as the same ids.
 - Bookings are indexed by tenant and period.
+- Bookings older than `service_id` can be cancelled.
 

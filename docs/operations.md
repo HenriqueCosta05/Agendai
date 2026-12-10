@@ -72,9 +72,11 @@ The host uses `DATABASE_URL` (pointing at `localhost`), and the containers use `
 
 ## Exposure
 
-The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API, and `GET /metrics` and the API description at `/docs` are public.
+The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API, and `GET /metrics` is public. The API description at `/docs` and `/docs-json` is off in production unless `API_DOCS=true`.
 
-For a shared machine or a server, change the API port to `127.0.0.1:3000:3000` and put a reverse proxy with TLS in front of it. Keep `/metrics` on the internal network, or block that path at the proxy. Block `/docs` and `/docs-json` there too, unless the description is meant to be public.
+For a shared machine or a server, change the API port to `127.0.0.1:3000:3000` and put a reverse proxy with TLS in front of it. Keep `/metrics` on the internal network, or block that path at the proxy. Set `TRUST_PROXY_HOPS` to the number of proxies, or every client shares one rate limit under the proxy's address. Leave it at 0 without a proxy, because a client could then forge `X-Forwarded-For`.
+
+The rate limit counts in the memory of one process. With several instances each allows the whole limit, and a restart clears the counts.
 
 ## Telemetry in the container
 

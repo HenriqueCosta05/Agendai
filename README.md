@@ -11,7 +11,7 @@ Implemented:
 - Auth with roles (`admin`, `professional`, `client`): sign-up, sign-in, refresh tokens, member creation
 - CRUDs for units, services and professionals
 - Availability, and bookings with rescheduling and idempotent creation
-- OpenAPI at `/docs`, problem+json errors and OpenTelemetry spans
+- OpenAPI at `/docs` (in production with `API_DOCS=true`), problem+json errors, rate limit and OpenTelemetry spans
 - Prometheus metrics at `GET /metrics`
 - Full data model, including bookings, class sessions, waitlist and outbox tables
 
@@ -47,7 +47,7 @@ npm run start:dev -- --env-file .env
 
 | Script | What it does |
 | --- | --- |
-| `npm run gate` | lint, typecheck, tests, complexity, comment budget and the docs check |
+| `npm run gate` | lint, typecheck, tests, complexity, comment budget, docs check and static review |
 | `npm run test:integration` | tests against a disposable PostgreSQL (needs Docker) |
 | `npm run docs` | regenerate the reference pages and the Archify diagrams |
 | `npm run docs:check` | check the Markdown pages for AI readability and common AI-writing tells |

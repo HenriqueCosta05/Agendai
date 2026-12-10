@@ -35,8 +35,34 @@ Every error is an `application/problem+json` body (RFC 9457). `code` is stable, 
 | `404`: `NOT_FOUND` | The record does not exist, or the caller may not see it. |
 | `409`: `SLOT_TAKEN`, `BOOKING_NOT_RESCHEDULABLE`, `IDEMPOTENCY_KEY_IN_USE`, `CONFLICT` | The request clashes with the current state. |
 | `422`: `OUTSIDE_SCHEDULE`, `OUTSIDE_BOOKING_WINDOW`, `IDEMPOTENCY_MISMATCH` | The request is well formed and cannot be carried out. |
+| `429`: `TOO_MANY_REQUESTS` | The rate limit was reached. Wait the seconds in `Retry-After`. |
 
-Every response carries `x-request-id`. Send your own (up to 128 letters, digits, `.`, `_`, `:` or `-`) to follow a request through the logs and traces. The interactive description of the API is at `/docs`.
+Every response carries `x-request-id`. Send your own (up to 128 letters, digits, `.`, `_`, `:` or `-`) to follow a request through the logs and traces. The interactive description of the API is at `/docs`, which production serves only with `API_DOCS=true`.
+
+Each IP may send 300 requests a minute to each route, and 20 a minute to each route under `/auth`. The counts are kept in memory, so every instance of the API allows the whole limit on its own.
+
+## Moving a client to the new contract
+
+Two changes break clients written for the earlier API.
+
+Errors changed shape. Read the fields this way:
+
+| Earlier field | Read now |
+| --- | --- |
+| `statusCode` | `status` |
+| `error` | `title` |
+| `message` as text | `detail` |
+| `message` as a list | `errors` |
+| None | `code`, the stable value to branch on |
+
+Accept the `application/problem+json` content type wherever the client checks for `application/json` before parsing an error.
+
+Availability times changed from UTC (`2027-03-29T08:00:00.000Z`) to the unit's offset (`2027-03-29T09:00:00+01:00`). Both name the same instant:
+
+- Parse them with an ISO 8601 parser and compare instants, not strings.
+- Do not cut the text or append `Z`. The clock time in the value is already the unit's local time, so converting it again shifts it.
+- Send a value back unchanged as `startsAt` to book it.
+- Expect fewer slots: times less than 1 hour or more than 60 days ahead are no longer listed.
 
 ## First requests
 
@@ -125,10 +151,12 @@ The rules:
 | --- | --- |
 | `POST /bookings` | Creates a confirmed booking, for a `client` or an `admin`. A client books for themself, and an admin sends `clientId`. |
 | `PATCH /bookings/:id/reschedule` | Moves an upcoming booking to another time of the same professional, for a `client` or an `admin`. |
-| `GET /bookings?from=&to=` | Lists bookings that overlap the period (instants with offset, at most 31 days), for any role. |
+| `GET /bookings?from=&to=&limit=&offset=` | Lists bookings that overlap the period (instants with offset, at most 31 days), for any role. |
 | `GET /bookings/:id` | Reads one booking, for any role. |
 
 An admin sees every booking of the tenant, a client only their own, and a professional only their own agenda.
+
+The list comes ordered by start, `limit` at a time (50 by default, 100 at most), skipping `offset` (up to 10000). A page shorter than `limit` is the last. A booking made or moved between two requests can shift an item from one page to another.
 
 ```bash
 curl -s "$API/bookings" \
@@ -146,6 +174,7 @@ The booking rules:
 - `Idempotency-Key` is a UUID that identifies one attempt. Retrying with the same key and body returns the first outcome for 24 hours, including a `409`. Use a new key to try again.
 - The same key with another body returns `422 IDEMPOTENCY_MISMATCH`.
 - A rescheduled booking keeps its length. A past or inactive booking returns `409 BOOKING_NOT_RESCHEDULABLE`.
+- A client can reschedule only while the current start is at least 1 hour away, and receives the same code after that. An admin has no such limit, and the new time must still be inside the booking window.
 
 ## Metrics
 
