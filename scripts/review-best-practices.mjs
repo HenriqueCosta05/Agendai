@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Static best-practice review of one file: cybersecurity, NestJS, clean code, design patterns.
-// Usage: node scripts/review-best-practices.mjs <file>   (exit 1 when problems are found)
+// Static best-practice review: cybersecurity, NestJS, clean code, design patterns. Exit 1 on findings.
+//   node scripts/review-best-practices.mjs <file...>
+//   node scripts/review-best-practices.mjs --stdin <relpath>   secrets only, on a hook payload before it is written
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { ts, parse, isFunctionLike, functionName, lineOf, rel } from './lib/ts-utils.mjs';
 
-const file = process.argv[2];
-if (!file) process.exit(0);
-const text = readFileSync(file, 'utf8');
-const name = basename(file);
+const args = process.argv.slice(2);
+if (!args.length) process.exit(0);
+let file;
+let text;
+let name;
 const findings = [];
+// SDK classes from packages that are meant to be constructed by the application.
+const NOT_INJECTABLE = new Set(['NodeTracerProvider']);
 const add = (tag, line, msg) => findings.push(`[${tag}] ${rel(file)}${line ? `:${line}` : ''} ${msg}`);
 
 const scan = (tag, regex, msg) => {
@@ -92,7 +96,7 @@ function reviewAst() {
     if (!isSpec && node.kind === ts.SyntaxKind.AnyKeyword) {
       add('clean-code', lineOf(sf, node.getStart(sf)), "'any' disables type safety; use a concrete type or unknown");
     }
-    if (!isSpec && ts.isNewExpression(node) && /^[A-Z]\w*(Service|Repository|Client|Gateway|Provider)$/.test(node.expression.getText(sf))) {
+    if (!isSpec && ts.isNewExpression(node) && !NOT_INJECTABLE.has(node.expression.getText(sf)) && /^[A-Z]\w*(Service|Repository|Client|Gateway|Provider)$/.test(node.expression.getText(sf))) {
       add('design-pattern', lineOf(sf, node.getStart(sf)), `new ${node.expression.getText(sf)}() bypasses dependency injection; inject it through the constructor`);
     }
     if (!isSpec && ts.isSwitchStatement(node) && node.caseBlock.clauses.length > 6) {
@@ -152,14 +156,36 @@ function reviewSql() {
   scan('postgres', /\bDELETE\s+FROM\s+\w+\s*;/i, 'DELETE without WHERE');
 }
 
-reviewSecrets();
-if (/\.ts$/.test(name)) {
-  if (!/\.(spec|test)\.ts$/.test(name)) reviewTypeScriptSecurity();
-  reviewAst();
-} else if (/^Dockerfile|docker-compose|compose\.ya?ml$|\.dockerfile$/i.test(name)) {
-  reviewDocker();
-} else if (/\.sql$/.test(name)) {
-  reviewSql();
+function reviewFile() {
+  reviewSecrets();
+  if (/\.ts$/.test(name)) {
+    if (!/\.(spec|test)\.ts$/.test(name)) reviewTypeScriptSecurity();
+    reviewAst();
+  } else if (/^Dockerfile|docker-compose|compose\.ya?ml$|\.dockerfile$/i.test(name)) {
+    reviewDocker();
+  } else if (/\.sql$/.test(name)) {
+    reviewSql();
+  }
+}
+
+function reviewIncoming(relPath) {
+  const input = JSON.parse(readFileSync(0, 'utf8')).tool_input ?? {};
+  const snippets = [input.content, input.new_string, ...(input.edits ?? []).map((e) => e.new_string)];
+  file = relPath;
+  name = basename(relPath);
+  text = snippets.filter((s) => typeof s === 'string').join('\n');
+  reviewSecrets();
+}
+
+if (args[0] === '--stdin') {
+  reviewIncoming(args[1] || 'unknown');
+} else {
+  for (const path of args) {
+    file = path;
+    name = basename(path);
+    text = readFileSync(path, 'utf8');
+    reviewFile();
+  }
 }
 
 if (findings.length) {
