@@ -12,6 +12,7 @@ interface Move {
   tenantId: string;
   booking: BookingRecord;
   startsAt: Date;
+  role: User['role'];
 }
 
 @Injectable()
@@ -26,19 +27,19 @@ export class RescheduleBookingService {
     if (!found) {
       throw new NotFoundException('Booking not found');
     }
-    const move = { tenantId: user.tenantId, booking: found, startsAt };
+    const move = { tenantId: user.tenantId, booking: found, startsAt, role: user.role };
     const attributes = { tenant_id: user.tenantId, booking_id: id };
     await withSpan('booking.reschedule', attributes, () => this.apply(move));
     return toBookingView(await this.repository.findById(user.tenantId, id));
   }
 
   // One transaction: if the new time is refused, the booking keeps its old one.
-  private async apply({ tenantId, booking, startsAt }: Move) {
+  private async apply({ tenantId, booking, startsAt, role }: Move) {
     const { professionalId, id } = booking;
     try {
       await this.repository.transactionFor(professionalId, async (tx) => {
         const current = await this.repository.lockForUpdate(tx, tenantId, id);
-        await this.validate(tx, { tenantId, booking: current, startsAt });
+        await this.validate(tx, { tenantId, booking: current, startsAt, role });
         const length = current.blockedUntil.getTime() - current.startsAt.getTime();
         const period = { start: startsAt, end: new Date(startsAt.getTime() + length) };
         await this.repository.move(tx, tenantId, id, period);
@@ -48,9 +49,9 @@ export class RescheduleBookingService {
     }
   }
 
-  private async validate(tx: Transaction, { tenantId, booking, startsAt }: Move) {
+  private async validate(tx: Transaction, { tenantId, booking, startsAt, role }: Move) {
     const now = this.clock.now();
-    assertReschedulable(booking, now);
+    assertReschedulable(booking, now, role);
     assertWithinWindow(startsAt, now);
     const { professionalId, timeZone, bufferMin } = booking;
     const durationMin = serviceMinutes(booking);

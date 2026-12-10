@@ -33,10 +33,19 @@ describe('resolveClientId', () => {
 
 describe('rescheduling rules', () => {
   it('accepts only an upcoming, active booking that records its service', () => {
-    expect(() => assertReschedulable(booking, before)).not.toThrow();
-    expect(() => assertReschedulable({ ...booking, status: 'cancelled' }, before)).toThrow();
-    expect(() => assertReschedulable({ ...booking, serviceId: null }, before)).toThrow();
-    expect(() => assertReschedulable(booking, booking.startsAt)).toThrow();
+    expect(() => assertReschedulable(booking, before, 'client')).not.toThrow();
+    expect(() => assertReschedulable({ ...booking, status: 'cancelled' }, before, 'admin')).toThrow();
+    expect(() => assertReschedulable({ ...booking, serviceId: null }, before, 'admin')).toThrow();
+    expect(() => assertReschedulable(booking, booking.startsAt, 'admin')).toThrow();
+  });
+
+  it('asks a client, not an admin, for 1 hour of notice', () => {
+    const exactly = new Date(booking.startsAt.getTime() - 3_600_000);
+    const late = new Date(exactly.getTime() + 1);
+
+    expect(() => assertReschedulable(booking, exactly, 'client')).not.toThrow();
+    expect(() => assertReschedulable(booking, late, 'client')).toThrow(/at least 1 hour/);
+    expect(() => assertReschedulable(booking, late, 'admin')).not.toThrow();
   });
 
   it('reads the service length from the period, without the buffer', () => {

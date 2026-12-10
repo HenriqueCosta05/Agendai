@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startApi, type Api, type Caller } from './support/api.js';
+import { bookings } from '../../src/shared/database/schema.js';
+import { NOW, startApi, type Api, type Caller } from './support/api.js';
 import { bookingFor, seedTenant, type Studio } from './support/fixtures.js';
 
 let api: Api;
@@ -53,6 +54,28 @@ describe('RF-06 reschedule', () => {
 
     expect((await moveTo(client, booking.id, iso('2027-04-07', '09:30'))).body.code).toBe('OUTSIDE_SCHEDULE');
     expect((await moveTo(client, booking.id, iso('2027-06-30', '09:00'))).body.code).toBe('OUTSIDE_BOOKING_WINDOW');
+  });
+});
+
+// Too close to be booked through the API, so it is written to the table.
+const addImminent = async (minutesAhead: number) => {
+  const start = NOW.getTime() + minutesAhead * 60_000;
+  const period = `[${new Date(start).toISOString()},${new Date(start + 3_600_000).toISOString()})`;
+  const { tenantId, serviceId, clientId, professional } = studio;
+  const row = { tenantId, serviceId, clientId, professionalId: professional.id, period, bufferMin: 10 };
+  const values = { ...row, status: 'confirmed' as const, idempotencyKey: 'imminent' };
+  const [{ id }] = await api.db.insert(bookings).values(values).returning({ id: bookings.id });
+  return id;
+};
+
+describe('RF-06 notice for rescheduling', () => {
+  it('stops a client less than 1 hour before the start, and not an admin', async () => {
+    const id = await addImminent(59);
+
+    const refused = await moveTo(client, id, '2027-03-23T09:00:00+00:00').expect(409);
+
+    expect(refused.body.code).toBe('BOOKING_NOT_RESCHEDULABLE');
+    await moveTo(admin, id, '2027-03-23T09:00:00+00:00').expect(200);
   });
 });
 

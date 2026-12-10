@@ -1,6 +1,6 @@
 import { activeBookingStatuses } from '../../shared/database/ranges.js';
 import { problem } from '../../shared/errors/problem.js';
-import { isWithinBookingWindow } from '../../shared/time/booking-window.js';
+import { isWithinBookingWindow, MIN_NOTICE_MS } from '../../shared/time/booking-window.js';
 import type { User } from '../users/user.js';
 import type { BookingRecord } from './booking.view.js';
 
@@ -31,10 +31,15 @@ export const slotTaken = () => problem(409, 'SLOT_TAKEN', 'The professional alre
 
 const isActive = (status: BookingRecord['status']) => (activeBookingStatuses as readonly string[]).includes(status);
 
-// A booking from before services were recorded cannot be updated: the database now requires one.
-export const assertReschedulable = (booking: BookingRecord, now: Date) => {
+const notReschedulable = (reason: string) => problem(409, 'BOOKING_NOT_RESCHEDULABLE', reason);
+
+// A booking from before services were recorded can only be cancelled: the database refuses other changes.
+export const assertReschedulable = (booking: BookingRecord, now: Date, role: User['role']) => {
   if (!isActive(booking.status) || booking.startsAt <= now || !booking.serviceId) {
-    throw problem(409, 'BOOKING_NOT_RESCHEDULABLE', 'Only an upcoming, active booking can be rescheduled');
+    throw notReschedulable('Only an upcoming, active booking can be rescheduled');
+  }
+  if (role !== 'admin' && booking.startsAt.getTime() - now.getTime() < MIN_NOTICE_MS) {
+    throw notReschedulable('A client can only reschedule at least 1 hour before the start');
   }
 };
 
