@@ -16,3 +16,8 @@ The API validates these variables when it starts and refuses to boot when a requ
 | `JWT_SECRET` | Yes | None | string | Secret that signs access tokens. Use at least 32 characters. |
 | `OBSERVE_APP_KEY` | No | None | string | NestJS Observe application key. Without it no telemetry is sent. |
 | `OBSERVE_APP_SECRET` | No | None | string | NestJS Observe application secret, paired with OBSERVE_APP_KEY. |
+| `RATE_LIMIT_PER_MINUTE` | No | `300` | integer | Requests per minute one IP may send to each route. Counted in memory, so per instance. |
+| `AUTH_RATE_LIMIT_PER_MINUTE` | No | `20` | integer | The same limit for each route under /auth. |
+| `TRUST_PROXY_HOPS` | No | `0` | integer | Reverse proxies in front of the API. Without it, clients behind a proxy share one rate limit. |
+| `API_DOCS` | No | None | `true`, `false` | Serves /docs and /docs-json. Unset, they are served outside production only. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | None | string | Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported. |

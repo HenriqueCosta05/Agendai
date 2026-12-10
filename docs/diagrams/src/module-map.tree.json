@@ -51,7 +51,14 @@
     {
       "id": "src_features_availability",
       "label": "availability/",
-      "parent": "src_features"
+      "parent": "src_features",
+      "sublabel": "Free times of a unit and the schedule grid"
+    },
+    {
+      "id": "src_features_bookings",
+      "label": "bookings/",
+      "parent": "src_features",
+      "sublabel": "Create, reschedule and read bookings"
     },
     {
       "id": "src_features_metrics",
@@ -93,13 +100,53 @@
       "id": "src_shared_database",
       "label": "database/",
       "parent": "src_shared",
-      "sublabel": "Drizzle schema and PostgreSQL error helpers"
+      "sublabel": "Drizzle schema, ranges and PostgreSQL error helpers"
+    },
+    {
+      "id": "src_shared_errors",
+      "label": "errors/",
+      "parent": "src_shared",
+      "sublabel": "RFC 9457 problem details"
+    },
+    {
+      "id": "src_shared_http",
+      "label": "http/",
+      "parent": "src_shared"
+    },
+    {
+      "id": "src_shared_idempotency",
+      "label": "idempotency/",
+      "parent": "src_shared",
+      "sublabel": "Idempotency-Key store, guard and decorator"
     },
     {
       "id": "src_shared_observe",
       "label": "observe/",
       "parent": "src_shared",
       "sublabel": "NestJS Observe module and instrument"
+    },
+    {
+      "id": "src_shared_openapi",
+      "label": "openapi/",
+      "parent": "src_shared",
+      "sublabel": "API description at /docs"
+    },
+    {
+      "id": "src_shared_rate_limit",
+      "label": "rate-limit/",
+      "parent": "src_shared"
+    },
+    {
+      "id": "src_shared_time",
+      "label": "time/",
+      "parent": "src_shared",
+      "sublabel": "Time zones, clock and booking window"
+    },
+    {
+      "id": "src_shared_tracing",
+      "label": "tracing/",
+      "parent": "src_shared",
+      "sublabel": "Request id and OpenTelemetry spans"
     }
   ]
 }

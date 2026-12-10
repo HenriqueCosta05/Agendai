@@ -14,6 +14,14 @@ The SDK sends nothing until both `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` are 
 
 The Docker Compose file does not pass the keys to the `api` container. See [Operations](operations.md#telemetry-in-the-container).
 
+## OpenTelemetry spans
+
+The API records three spans of its own: `availability.calculate`, `booking.create` and `booking.reschedule`. Each carries `request_id` and `tenant_id`. A refused booking ends its span with an error status, and the API logs a `booking_conflict` line with the same `request_id` and `tenant_id`.
+
+Spans are exported over OTLP/HTTP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for example to `http://localhost:4318`. Without it nothing is sent. The service name is not set yet, so a collector shows `unknown_service`.
+
+The request id comes from the `x-request-id` header when it is well formed, and is generated otherwise. Every response returns it.
+
 ## Prometheus metrics
 
 The API exposes Prometheus metrics at `GET /metrics`, built with `@prometheus-io/client`, the successor of `prom-client`.

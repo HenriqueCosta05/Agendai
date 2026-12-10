@@ -23,6 +23,7 @@ const ERD_PLACEMENT = {
   waitlist_entries: ['classes', 3, 1],
   outbox_events: ['platform', 4, 0],
   refresh_tokens: ['platform', 4, 1],
+  idempotency_keys: ['platform', 4, 2],
 };
 
 const MODULE_NOTES = new Map([
@@ -34,10 +35,17 @@ const MODULE_NOTES = new Map([
   ['src/features/units', 'Units CRUD'],
   ['src/features/services', 'Services CRUD'],
   ['src/features/professionals', 'Professionals CRUD'],
+  ['src/features/availability', 'Free times of a unit and the schedule grid'],
+  ['src/features/bookings', 'Create, reschedule and read bookings'],
   ['src/features/metrics', 'Prometheus registry, middleware and GET /metrics'],
   ['src/shared', 'Code used by several features'],
   ['src/shared/config', 'Environment schema validated with Zod'],
-  ['src/shared/database', 'Drizzle schema and PostgreSQL error helpers'],
+  ['src/shared/database', 'Drizzle schema, ranges and PostgreSQL error helpers'],
+  ['src/shared/errors', 'RFC 9457 problem details'],
+  ['src/shared/idempotency', 'Idempotency-Key store, guard and decorator'],
+  ['src/shared/openapi', 'API description at /docs'],
+  ['src/shared/time', 'Time zones, clock and booking window'],
+  ['src/shared/tracing', 'Request id and OpenTelemetry spans'],
   ['src/shared/observe', 'NestJS Observe module and instrument'],
 ]);
 

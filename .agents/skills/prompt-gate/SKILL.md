@@ -5,7 +5,7 @@ description: Mandatory first step for every user prompt in this project (Node.js
 
 # Prompt Gate
 
-Run this before any other work on a prompt. Do not skip it, even for small requests.
+Load this once per session, before any other work, and apply it to every prompt, small requests included. Do not load it again while it is in context.
 
 ## Step 1: Understand the expectation
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Comment budget gate: no comment (block, JSDoc, or run of // lines) may be longer than 2 lines.
-//   node scripts/check-comments.mjs                   check src/
+//   node scripts/check-comments.mjs [file...]         check the files, or all of src/
 //   node scripts/check-comments.mjs --migrate         move long comments to docs/code-notes/ and leave a 1-line pointer
 //   node scripts/check-comments.mjs --stdin <relpath> read a Claude hook payload on stdin and check the text about to be written
 import { readFileSync, writeFileSync, mkdirSync, appendFileSync, existsSync } from 'node:fs';
@@ -77,7 +77,8 @@ if (args[0] === '--stdin') {
 }
 
 const migrate = args.includes('--migrate');
-const files = listTsFiles('src');
+const named = args.filter((a) => !a.startsWith('--'));
+const files = named.length ? named : listTsFiles('src');
 const report = [];
 
 for (const file of files) {

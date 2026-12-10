@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - run: npm ci
+      - run: npm run gate
+      - run: npm run build
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - run: npm ci
+      # Starts its own PostgreSQL through Testcontainers.
+      - run: npm run test:integration
+
+  migrations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17.12-alpine
+        env:
+          # A throwaway database that only this job can reach, so it needs no password.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: agendai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - run: npm ci
+      - name: Apply every migration to an empty database
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: postgres://postgres@localhost:5432/agendai

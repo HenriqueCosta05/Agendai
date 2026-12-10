@@ -14,6 +14,10 @@ The access column names who may call the endpoint. `public` needs no token. `any
 | POST | `/auth/token` | public | 200 | `signInSchema` | `auth.controller.token` |
 | POST | `/auth/token/refresh` | public | 200 | `refreshTokenSchema` | `auth.controller.refresh` |
 | POST | `/auth/token/revoke` | public | 204 | `refreshTokenSchema` | `auth.controller.revoke` |
+| GET | `/bookings` | any signed-in user | 200 | None | `bookings.controller.list` |
+| POST | `/bookings` | admin or client | 201 | `createBookingSchema` | `bookings.controller.create` |
+| GET | `/bookings/:id` | any signed-in user | 200 | None | `bookings.controller.get` |
+| PATCH | `/bookings/:id/reschedule` | admin or client | 200 | `rescheduleBookingSchema` | `bookings.controller.reschedule` |
 | GET | `/me` | any signed-in user | 200 | None | `me.controller.me` |
 | POST | `/members` | admin | 201 | `createMemberSchema` | `members.controller.create` |
 | GET | `/metrics` | public | 200 | None | `metrics.controller.scrape` |

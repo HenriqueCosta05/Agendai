@@ -44,7 +44,7 @@ export class ServicesService {
       .returning({ id: services.id })
       .catch((error: unknown) => {
         if (isForeignKeyViolation(error)) {
-          throw new ConflictException('Service is referenced by class sessions');
+          throw new ConflictException('Service is referenced by bookings or class sessions');
         }
         throw error;
       });

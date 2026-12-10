@@ -16,7 +16,10 @@ command -v node >/dev/null 2>&1 || deny "Post-write review could not run: node n
 findings="$(node scripts/review-best-practices.mjs "$file" 2>&1)"
 status=$?
 if [ $status -ne 0 ] && [ -n "$findings" ]; then
-  deny "Best-practice review of $file found problems. Fix them now (see skills: cybersecurity, clean-code, nest, design-patterns):
-$findings"
+  total="$(printf '%s\n' "$findings" | wc -l)"
+  [ "$total" -gt 10 ] && findings="$(printf '%s\n' "$findings" | head -n 10)
+(+$((total - 10)) more: node scripts/review-best-practices.mjs $rel)"
+  deny "Review found problems, fix them now:
+${findings//"$PROJECT_DIR"\//}"
 fi
 exit 0

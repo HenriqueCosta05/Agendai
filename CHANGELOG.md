@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `POST /bookings` books a professional for a service. The `Idempotency-Key` header (UUID) is required, and the first outcome is replayed for 24 hours.
+- `PATCH /bookings/:id/reschedule` moves a booking in one transaction, keeping its length.
+- `GET /bookings` and `GET /bookings/:id`: admins see the tenant, clients their own bookings, professionals their own agenda.
+- Booking window: from 1 hour to 60 days ahead.
+- `GET /units/:id/availability` accepts a `serviceId` filter.
+- OpenAPI description at `/docs`, with success and error examples for the booking and availability endpoints.
+- OpenTelemetry spans for availability and bookings, exported when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and an `x-request-id` header on every response.
+- Integration tests against PostgreSQL (`npm run test:integration`) and a GitHub Actions workflow.
+- ADR 0001 on preventing double bookings with an exclusion constraint.
+- Rate limit per IP and route, 300 requests a minute and 20 under `/auth`, with `429` and `Retry-After`. Counted in memory, so per instance.
+- `limit` and `offset` on `GET /bookings`.
+- The Sprint 2 requirements in `docs/sprint-2-requirements.md`.
 - Project foundation: NestJS 12, PostgreSQL 17 and Docker Compose.
 - Multi-tenant data model: tenants, users, units, services, professionals, schedules, time off, bookings, class sessions, waitlist entries and outbox events.
 - `tenant_id` on `schedules`, `time_off` and `waitlist_entries`, so every business table is tenant-scoped. The migration backfills existing rows from their parent.
@@ -23,3 +35,24 @@ All notable changes to this project are documented here. The format follows [Kee
 - Documentation set in `docs/`: architecture, data model, authentication, API, operations, observability and development guides, plus generated endpoint, configuration and data-model references.
 - Archify diagrams in `docs/diagrams/`: system architecture, create-unit request, data model and module map, rendered to HTML and SVG by `npm run docs`.
 - `scripts/docs/check.mjs` (`npm run docs:check`), part of the gate, checks the Markdown pages for AI readability and common AI-writing tells.
+
+### Changed
+
+- **Breaking:** every error now uses `application/problem+json` (RFC 9457) with a stable `code`, replacing the `message`, `error` and `statusCode` body.
+- **Breaking:** availability times carry the unit's offset instead of UTC (`Z`), and times outside the booking window are no longer listed.
+- Bookings record their service and a copy of its buffer. The unique key on `(tenant_id, idempotency_key)` was replaced by the `idempotency_keys` table.
+- A service used by a booking can no longer be deleted.
+- Dates and instants outside the years 1900 to 2999 are refused with 400.
+- A client can reschedule only at least 1 hour before the current start.
+- `/docs` and `/docs-json` are served in production only with `API_DOCS=true`.
+- `npm run gate` prints short output and also runs the static review.
+- Clients must adapt to the two breaking changes above: see [Moving a client to the new contract](docs/api.md#moving-a-client-to-the-new-contract).
+
+### Fixed
+
+- `GET /units/:id/availability` with `from=9999-12-31` no longer loops until the process runs out of memory.
+- A local time skipped or repeated by a daylight saving change now resolves the same way in every timezone.
+- Booking ids sent in upper case are accepted as the same ids.
+- Bookings are indexed by tenant and period.
+- Bookings older than `service_id` can be cancelled.
+

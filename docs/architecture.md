@@ -20,12 +20,13 @@ The API sends traces, logs and metrics to NestJS Observe only when `OBSERVE_APP_
 
 Each business capability lives in its own folder under `src/features/`. Code that several features share lives in `src/shared/`.
 
-![Module map of the src folder: app.module.ts wires the features, and shared holds config, database and observe](diagrams/module-map.svg)
+![Module map of the src folder: app.module.ts wires the features, and shared holds the code that features have in common](diagrams/module-map.svg)
 
-Each feature folder holds its controller, service, schemas and module. These rules keep the features independent:
+Each feature folder holds its controller, services, schemas and module. These rules keep the features independent:
 
 - A feature imports another feature only through its module or its exported classes, never through its internal files.
 - `auth` imports `users`. `users` imports only the `AccessPolicy` class from `auth`. The dependency runs in one direction.
+- `bookings` reuses the availability queries and the schedule grid, so a bookable time is exactly a listed time.
 - The database schema stays in one file, `src/shared/database/schema.ts`, because Drizzle needs a single schema to generate migrations.
 
 ## Request flow
@@ -35,6 +36,10 @@ A request that writes data passes through three steps: the bearer token resolves
 ![Sequence for POST /units: the JWT provider loads the user, then the service inserts the unit with the caller's tenant](diagrams/create-unit-request.svg)
 
 [Open the interactive version](diagrams/create-unit-request.html).
+
+## Booking a time
+
+`POST /bookings` passes the idempotency interceptor, then validates the references, the booking window and the schedule grid. The insert runs in a transaction, and the [exclusion constraint](adr/0001-exclusion-constraint.md) decides between concurrent requests. Queries inside a transaction must use that transaction: a query on the pool could wait for a connection that the waiting transactions hold.
 
 ## Tenancy
 
@@ -54,8 +59,10 @@ There are three roles. Every route is protected by `@Can()` or `@Public()`. A ro
 | `professional` | Yes | No | No |
 | `client` | Yes | No | No |
 
+Bookings have their own rules: admins and clients create and reschedule them, and each role reads a different set. See [Bookings](api.md#bookings).
+
 The rules live in `AccessPolicy` (`src/features/auth/access.policy.ts`). A signed-in user who lacks the role receives `403 Forbidden`. A request without a valid token receives `401 Unauthorized`.
 
 ## Current scope
 
-The API covers sign-up and sign-in, members, the CRUD endpoints for units, services and professionals, and the availability of individual services in a unit. The tables for schedules, time off, bookings, class sessions, the waitlist and the outbox already exist. No endpoint writes to schedules, time off or bookings yet, so they are filled directly in the database for now. The [API](api.md) page lists what is available today.
+The API covers sign-up and sign-in, members, the CRUD endpoints for units, services and professionals, availability and individual bookings. No endpoint writes to schedules or time off yet, so they are filled directly in the database. Class sessions, the waitlist, reminders, cancellation and the outbox have tables or plans but no endpoints. The [API](api.md) page lists what is available today.

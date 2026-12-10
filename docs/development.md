@@ -31,13 +31,14 @@ npm run start:dev -- --env-file .env
 | `npm run start:dev` | Runs the API with reload on change. |
 | `npm run build` | Compiles `src/` into `dist/`. |
 | `npm test` | Runs the unit and smoke tests with Vitest. |
+| `npm run test:integration` | Runs the tests against a disposable PostgreSQL. Needs Docker. |
 | `npm run lint` | Runs ESLint, including the complexity, depth, parameter and security rules. |
 | `npm run typecheck` | Runs the TypeScript compiler without emitting files. |
 | `npm run complexity` | Checks the cyclomatic complexity of each function in `src/`. |
 | `npm run comments` | Checks the comment budget. |
 | `npm run docs` | Regenerates the reference pages and the diagrams. |
 | `npm run docs:check` | Checks the Markdown pages against the AI-readiness and style rules. |
-| `npm run gate` | Runs lint, typecheck, tests, complexity, comments and the docs check. |
+| `npm run gate` | Runs lint, typecheck, tests, complexity, comments, the docs check and the static review. |
 | `npm run db:generate` | Generates a migration from the Drizzle schema. |
 | `npm run db:migrate` | Applies pending migrations to `DATABASE_URL`. |
 
@@ -51,6 +52,22 @@ Before each commit, the hook in `.githooks/pre-commit` runs two steps:
 When both pass, the hook stages `docs/generated/` and `docs/diagrams/`, so the documentation in the commit always matches the code in it. The hook can only stage whole directories, so changes to docs you did not intend to commit will be included.
 
 If `node` is not on the `PATH`, the hook looks for one under nvm, Volta or fnm. To skip the hook once, use `git commit --no-verify`. Skipping it leaves the documentation out of date, so do that only when you know why.
+
+## Gate output and agent hooks
+
+`scripts/gate.mjs` prints one line when everything passes. A failure prints the check, up to 15 lines and the path of the full log under `.tmp/gate/`. With the `CI` variable set, the full output is printed too.
+
+The agent hooks in `.agents/hooks/` run at these moments:
+
+| Moment | What runs |
+| --- | --- |
+| Before a write | Secret and comment checks on the new text, then lint, typecheck, related tests, complexity, comments and review for the uncommitted files. |
+| After a write | The static review of the written file. |
+| Before a commit and in CI | Every check, on every file. |
+
+A write is let through when one of the failing checks names that file, because it is part of the fix. Commit and CI have no such exception.
+
+A change to `package.json`, `tsconfig.json`, an ESLint or Vitest config or `scripts/`, or a deleted code file, makes the pre-write run cover the whole project. Writes made through a shell command skip the write hooks, and the commit gate catches them.
 
 ## Documentation
 
@@ -90,4 +107,9 @@ The receipts that Archify writes live in `docs/diagrams/.archify/`, which is ign
 
 ## Tests
 
-The current tests are unit tests and an HTTP smoke test that runs without a database. They do not yet exercise PostgreSQL. The continuous integration pipeline and the integration tests against a real database are still to be written.
+There are two suites:
+
+- `npm test` runs the unit tests and an HTTP smoke test. Neither needs a database, and both are part of the gate.
+- `npm run test:integration` starts `postgres:17.12-alpine` through Testcontainers, applies every migration to the empty database and runs `test/integration/`. The suite includes the latency measurement over 10,000 bookings, whose result is printed.
+
+The workflow in `.github/workflows/ci.yml` runs the gate, the build, the integration suite and the migrations on every pull request and on pushes to `main`.

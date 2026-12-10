@@ -1,4 +1,4 @@
-import { listDates, weekdayOf, zonedToInstant } from './calendar.js';
+import { listDates, weekdayOf, zonedToInstant } from '../../shared/time/calendar.js';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -50,37 +50,51 @@ export interface ServiceAvailability {
   slots: AvailableSlot[];
 }
 
+type BusyIndex = ReadonlyMap<string, BusyPeriod[]>;
+
+type Grid = AvailabilityInput & { busyByProfessional: BusyIndex };
+
+// Grouped once, so each slot is compared only with the busy periods of its own professional.
+const indexByProfessional = (busy: BusyPeriod[]): BusyIndex => {
+  const index = new Map<string, BusyPeriod[]>();
+  for (const period of busy) {
+    const own = index.get(period.professionalId);
+    if (own) {
+      own.push(period);
+    } else {
+      index.set(period.professionalId, [period]);
+    }
+  }
+  return index;
+};
+
 // Slots sit on a grid anchored at each window start. A slot is the service plus its buffer, and must fit
 // the window and avoid the professional's busy periods.
 export const calculateAvailability = (input: AvailabilityInput): ServiceAvailability[] => {
   const dates = listDates(input.from, input.to);
+  const grid: Grid = { ...input, busyByProfessional: indexByProfessional(input.busy) };
   return input.services.map((service) => ({
     serviceId: service.id,
     serviceName: service.name,
     durationMin: service.durationMin,
     bufferMin: service.bufferMin,
-    slots: dates.flatMap((date) => slotsOnDate(input, service, date)).sort(byStart),
+    slots: dates.flatMap((date) => slotsOnDate(grid, service, date)).sort(byStart),
   }));
 };
 
-const slotsOnDate = (input: AvailabilityInput, service: BookableService, date: string): AvailableSlot[] => {
+const slotsOnDate = (grid: Grid, service: BookableService, date: string): AvailableSlot[] => {
   const weekday = weekdayOf(date);
-  return input.windows
+  return grid.windows
     .filter((window) => window.weekday === weekday)
-    .flatMap((window) => slotsInWindow(input, service, date, window));
+    .flatMap((window) => slotsInWindow(grid, service, date, window));
 };
 
-const slotsInWindow = (
-  input: AvailabilityInput,
-  service: BookableService,
-  date: string,
-  window: WeeklyWindow,
-): AvailableSlot[] => {
-  const windowStart = zonedToInstant(date, window.startTime, input.timeZone).getTime();
-  const windowEnd = zonedToInstant(date, window.endTime, input.timeZone).getTime();
+const slotsInWindow = (grid: Grid, service: BookableService, date: string, window: WeeklyWindow): AvailableSlot[] => {
+  const windowStart = zonedToInstant(date, window.startTime, grid.timeZone).getTime();
+  const windowEnd = zonedToInstant(date, window.endTime, grid.timeZone).getTime();
   const footprint = (service.durationMin + service.bufferMin) * MINUTE_MS;
   const serviceLength = service.durationMin * MINUTE_MS;
-  const busy = input.busy.filter((period) => period.professionalId === window.professionalId);
+  const busy = grid.busyByProfessional.get(window.professionalId) ?? [];
   const slots: AvailableSlot[] = [];
 
   for (let start = windowStart; start + footprint <= windowEnd; start += footprint) {

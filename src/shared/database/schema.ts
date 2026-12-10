@@ -4,6 +4,7 @@ import {
   customType,
   index,
   integer,
+  json,
   jsonb,
   pgEnum,
   pgTable,
@@ -137,6 +138,8 @@ export const timeOff = pgTable(
   (table) => [
     index('time_off_tenant_id_idx').on(table.tenantId),
     index('time_off_professional_id_idx').on(table.professionalId),
+    // GiST over uuid and a range needs the btree_gist extension, created by the booking constraints migration.
+    index('time_off_professional_period_idx').using('gist', table.professionalId, table.period),
   ],
 );
 
@@ -151,16 +154,36 @@ export const bookings = pgTable(
     clientId: uuid('client_id')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
+    // Nullable for rows older than this column; a trigger written in SQL requires it on every new booking.
+    serviceId: uuid('service_id').references(() => services.id, { onDelete: 'restrict' }),
+    /** The service plus the buffer that follows it. The buffer is copied from the service when booked. */
     period: tstzrange('period').notNull(),
+    bufferMin: integer('buffer_min').notNull().default(0),
     status: bookingStatus('status').notNull().default('pending'),
     idempotencyKey: text('idempotency_key').notNull(),
     createdAt: at('created_at').notNull().defaultNow(),
   },
   (table) => [
-    unique('bookings_tenant_idempotency_uq').on(table.tenantId, table.idempotencyKey),
     index('bookings_professional_id_idx').on(table.professionalId),
     index('bookings_client_id_idx').on(table.clientId),
+    // Serves the tenant's listing by period. Without it no index of this table starts with tenant_id.
+    index('bookings_tenant_period_idx').using('gist', table.tenantId, table.period),
+    check('bookings_buffer_non_negative', sql`${table.bufferMin} >= 0`),
   ],
+);
+
+// Records of @nestjs/idempotency. `key` is a digest of tenant, user and client key, so there is no tenant_id.
+export const idempotencyKeys = pgTable(
+  'idempotency_keys',
+  {
+    key: text('key').primaryKey(),
+    fingerprint: text('fingerprint').notNull(),
+    owner: text('owner'),
+    // json, not jsonb: a stored response may contain U+0000, which jsonb refuses.
+    response: json('response').$type<Record<string, unknown>>(),
+    expiresAt: at('expires_at').notNull(),
+  },
+  (table) => [index('idempotency_keys_expires_at_idx').on(table.expiresAt)],
 );
 
 export const classSessions = pgTable(

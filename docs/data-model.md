@@ -4,9 +4,9 @@ description: Meaning of each PostgreSQL table in Agendai, the tenant scope rule 
 
 # Data model
 
-The schema has twelve tables. This page explains what each one holds and which rules the database enforces. The [data model reference](generated/data-model.md) lists every column, and it is regenerated from the source.
+The schema has thirteen tables. This page explains what each one holds and which rules the database enforces. The [data model reference](generated/data-model.md) lists every column, and it is regenerated from the source.
 
-![Entity-relationship diagram of the twelve tables, grouped by domain](diagrams/data-model.svg)
+![Entity-relationship diagram of the thirteen tables, grouped by domain](diagrams/data-model.svg)
 
 [Open the interactive version](diagrams/data-model.html).
 
@@ -18,11 +18,11 @@ The schema has twelve tables. This page explains what each one holds and which r
 | Scheduling setup | `units`, `services`, `professionals`, `schedules`, `time_off` | Where work happens, what is offered, who offers it, when, and when they are unavailable. |
 | Bookings | `bookings` | Reservations of a professional for a client over an absolute time range. |
 | Classes | `class_sessions`, `waitlist_entries` | Sessions with several seats, and the clients waiting for a seat. |
-| Platform | `outbox_events`, `refresh_tokens` | Events waiting to be published, and refresh-token state for the authentication library. |
+| Platform | `outbox_events`, `refresh_tokens`, `idempotency_keys` | Events waiting to be published, refresh-token state and the outcomes of idempotent requests. |
 
 ## Tenant scope
 
-Every business table has a `tenant_id` column that references `tenants.id` with `ON DELETE CASCADE`. Deleting a tenant removes its rows. The `tenants` table has no `tenant_id`. The `refresh_tokens` table has none either, because it belongs to the authentication library. Queries that read business tables must filter by `tenant_id`.
+Every business table has a `tenant_id` column that references `tenants.id` with `ON DELETE CASCADE`. Deleting a tenant removes its rows. The `tenants` table has no `tenant_id`. The `refresh_tokens` and `idempotency_keys` tables have none either, because they hold state for libraries. An idempotency key is a digest that includes the tenant and the user. Queries that read business tables must filter by `tenant_id`.
 
 ## Times
 
@@ -41,25 +41,25 @@ The database enforces these rules, so they hold even when the application has a 
 - `schedules` requires a weekday from 0 to 6, and a start time before the end time.
 - `class_sessions` requires a capacity of at least one.
 - `waitlist_entries` allows one entry per client and session, and one entry per position within a session.
-- `bookings` enforces a unique `(tenant_id, idempotency_key)`. The database rejects a second row with the same key in the same tenant, so the service can rely on that to make a retry safe.
+- Every new booking must name a service, and no booking can lose it. The `bookings_service_required` trigger lets rows older than the column be cancelled, and refuses any other change to them.
 - `bookings`, `class_sessions` and `time_off` reject empty periods.
-- No professional can hold two overlapping bookings whose status is `pending` or `confirmed`. This is an exclusion constraint in the `booking_constraints` migration. Drizzle cannot express it, so it lives in SQL.
+- No professional can hold two overlapping bookings whose status is `pending` or `confirmed`. This is an exclusion constraint in the `booking_constraints` migration. Drizzle cannot express it, so it lives in SQL. [ADR 0001](adr/0001-exclusion-constraint.md) records why.
 
 ## Deletes
 
 Deletes that would orphan data are refused, and the API answers `409 Conflict`:
 
 - A unit that still has professionals cannot be deleted.
-- A service that is used by a class session cannot be deleted.
+- A service that is used by a booking or a class session cannot be deleted.
 - A professional that has bookings cannot be deleted.
 
 Deleting a professional removes its schedules and time-off periods. Deleting a session removes its waitlist entries.
 
 ## Booking statuses
 
-The `booking_status` enum has five values: `pending`, `confirmed`, `cancelled`, `completed` and `no_show`. No code sets these values yet. The availability endpoint reads `pending` and `confirmed` as busy time. The transitions between them belong to the booking work, which is not built yet.
+The `booking_status` enum has five values: `pending`, `confirmed`, `cancelled`, `completed` and `no_show`. The API creates bookings as `confirmed`. No endpoint changes the status yet. `pending` and `confirmed` count as busy time.
 
-A booking's `period` must cover its service and its buffer. The table does not store the service, so availability cannot add the buffer itself.
+A booking's `period` covers the service and the buffer that follows it. `buffer_min` copies the buffer at booking time, so a later change to the service does not move existing bookings.
 
 ## Where to go next
 

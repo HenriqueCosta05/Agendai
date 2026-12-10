@@ -10,10 +10,12 @@ Implemented:
 
 - Auth with roles (`admin`, `professional`, `client`): sign-up, sign-in, refresh tokens, member creation
 - CRUDs for units, services and professionals
+- Availability, and bookings with rescheduling and idempotent creation
+- OpenAPI at `/docs` (in production with `API_DOCS=true`), problem+json errors, rate limit and OpenTelemetry spans
 - Prometheus metrics at `GET /metrics`
 - Full data model, including bookings, class sessions, waitlist and outbox tables
 
-Availability of individual services is implemented (`GET /units/:id/availability`). Not implemented yet: the booking, waitlist and outbox logic. Those tables exist in the schema (see [docs/architecture.md](docs/architecture.md)) but have no endpoints.
+Not implemented yet: schedule and time-off management, cancellation, class sessions, the waitlist and the outbox (see [docs/architecture.md](docs/architecture.md)).
 
 ## Quick start (Docker Compose)
 
@@ -45,7 +47,8 @@ npm run start:dev -- --env-file .env
 
 | Script | What it does |
 | --- | --- |
-| `npm run gate` | lint, typecheck, tests, complexity, comment budget and the docs check |
+| `npm run gate` | lint, typecheck, tests, complexity, comment budget, docs check and static review |
+| `npm run test:integration` | tests against a disposable PostgreSQL (needs Docker) |
 | `npm run docs` | regenerate the reference pages and the Archify diagrams |
 | `npm run docs:check` | check the Markdown pages for AI readability and common AI-writing tells |
 | `npm run db:generate` | generate a migration from `src/shared/database/schema.ts` |
@@ -64,8 +67,8 @@ The code is organised by feature. See [docs/architecture.md](docs/architecture.m
 
 ```text
 src/
-  features/   auth, users, units, services, professionals, metrics
-  shared/     config and database
+  features/   auth, users, units, services, professionals, availability, bookings, metrics
+  shared/     config, database, errors, idempotency, openapi, observe, time and tracing
 ```
 
 ## Documentation

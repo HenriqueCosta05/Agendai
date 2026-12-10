@@ -1,9 +1,11 @@
 import { randomBytes } from 'node:crypto';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'test/**/*.spec.ts'],
+    // These need Docker; `npm run test:integration` runs them.
+    exclude: [...configDefaults.exclude, 'test/integration/**'],
     env: {
       NODE_ENV: 'test',
       JWT_SECRET: randomBytes(32).toString('base64'),

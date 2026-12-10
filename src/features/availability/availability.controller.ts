@@ -3,6 +3,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { AccessPolicy } from '../auth/access.policy.js';
 import type { User } from '../users/user.js';
+import { AvailabilityDocs } from './availability.docs.js';
 import { AvailabilityService } from './availability.service.js';
 import { availabilityQuerySchema, type AvailabilityQuery } from './availability.schemas.js';
 
@@ -12,6 +13,7 @@ export class AvailabilityController {
 
   @Get(':id/availability')
   @Can(AccessPolicy, 'read')
+  @AvailabilityDocs()
   availability(
     @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) id: string,
