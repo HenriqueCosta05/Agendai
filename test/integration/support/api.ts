@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { inject } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
-import { setupOpenApi } from '../../../src/shared/openapi/setup-openapi.js';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { configureHttp } from '../../../src/shared/http/configure-http.js';
 import { Clock } from '../../../src/shared/time/clock.js';
 
 /** A Monday, so tests book dates relative to a fixed present. */
@@ -17,14 +18,14 @@ const createApp = async () => {
     .overrideProvider(Clock)
     .useValue({ now: () => NOW })
     .compile();
-  return moduleRef.createNestApplication();
+  return moduleRef.createNestApplication<NestExpressApplication>();
 };
 
 /** The real application on the test database, with the clock stopped at `NOW`. */
 export const startApi = async () => {
   const app = await createApp();
   // The same order as main.ts: the documentation routes are added before the app starts.
-  setupOpenApi(app);
+  configureHttp(app);
   await app.listen(0, '127.0.0.1');
   const db = drizzle(inject('databaseUrl'));
   const tokens = app.get(TokenService, { strict: false });

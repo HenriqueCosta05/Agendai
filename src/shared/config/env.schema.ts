@@ -13,6 +13,28 @@ export const envSchema = z.object({
     .string()
     .optional()
     .describe('NestJS Observe application secret, paired with OBSERVE_APP_KEY.'),
+  RATE_LIMIT_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(300)
+    .describe('Requests per minute one IP may send to each route. Counted in memory, so per instance.'),
+  AUTH_RATE_LIMIT_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(20)
+    .describe('The same limit for each route under /auth.'),
+  TRUST_PROXY_HOPS: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(0)
+    .describe('Reverse proxies in front of the API. Without it, clients behind a proxy share one rate limit.'),
+  API_DOCS: z
+    .enum(['true', 'false'])
+    .optional()
+    .describe('Serves /docs and /docs-json. Unset, they are served outside production only.'),
   OTEL_EXPORTER_OTLP_ENDPOINT: z
     .string()
     .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')

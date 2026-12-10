@@ -17,6 +17,7 @@ import { validateEnv, type Env } from './shared/config/env.schema.js';
 import { ProblemDetailsFilter } from './shared/errors/problem-details.filter.js';
 import { IdempotencyStoreModule } from './shared/idempotency/idempotency-store.module.js';
 import { ObserveModule } from './shared/observe/observe.js';
+import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 import { TimeModule } from './shared/time/time.module.js';
 import { TracingModule } from './shared/tracing/tracing.module.js';
 
@@ -38,6 +39,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
         connection: config.get('DATABASE_URL', { infer: true }),
       }),
     }),
+    RateLimitModule,
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({

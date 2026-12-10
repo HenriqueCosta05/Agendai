@@ -13,6 +13,8 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       JWT_SECRET: randomBytes(32).toString('base64'),
+      // High enough for the load tests; rate-limit.spec.ts lowers it to observe the refusal.
+      RATE_LIMIT_PER_MINUTE: '100000',
       OBSERVE_APP_KEY: '',
       OBSERVE_APP_SECRET: '',
       OTEL_EXPORTER_OTLP_ENDPOINT: '',
