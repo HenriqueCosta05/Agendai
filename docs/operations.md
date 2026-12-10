@@ -56,7 +56,7 @@ Two rules keep the history safe:
 - Never edit a migration that has been applied to any database. Write a new migration instead.
 - Drizzle generates `ALTER TABLE ... ADD COLUMN ... NOT NULL` without a backfill. If the table can hold rows, edit the generated file so it adds the column as nullable, fills it, and then sets `NOT NULL`. The `tenant_id_on_child_tables` migration shows that pattern.
 
-Some constraints cannot be written in the Drizzle schema. The `booking_constraints` migration is hand-written and creates the booking exclusion constraint, and `sprint_2_booking` ends with a hand-added `NOT VALID` check. `drizzle-kit generate` does not know about it, so keep it when you regenerate the snapshot.
+Some constraints cannot be written in the Drizzle schema. The `booking_constraints` migration is hand-written and creates the booking exclusion constraint, and `cancel_bookings_without_service` creates the `bookings_service_required` trigger. `drizzle-kit generate` knows about neither, so keep both when you regenerate the snapshot.
 
 ## Local development with a database container
 

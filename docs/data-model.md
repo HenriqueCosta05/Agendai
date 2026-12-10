@@ -41,7 +41,7 @@ The database enforces these rules, so they hold even when the application has a 
 - `schedules` requires a weekday from 0 to 6, and a start time before the end time.
 - `class_sessions` requires a capacity of at least one.
 - `waitlist_entries` allows one entry per client and session, and one entry per position within a session.
-- New and updated bookings must name a service. The `bookings_service_required` check is `NOT VALID`, so rows older than the column stay, but cannot be updated.
+- Every new booking must name a service, and no booking can lose it. The `bookings_service_required` trigger lets rows older than the column be cancelled, and refuses any other change to them.
 - `bookings`, `class_sessions` and `time_off` reject empty periods.
 - No professional can hold two overlapping bookings whose status is `pending` or `confirmed`. This is an exclusion constraint in the `booking_constraints` migration. Drizzle cannot express it, so it lives in SQL. [ADR 0001](adr/0001-exclusion-constraint.md) records why.
 

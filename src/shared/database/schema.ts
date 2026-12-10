@@ -154,7 +154,7 @@ export const bookings = pgTable(
     clientId: uuid('client_id')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
-    // Nullable for rows older than this column; a NOT VALID check in SQL requires it on every new write.
+    // Nullable for rows older than this column; a trigger written in SQL requires it on every new booking.
     serviceId: uuid('service_id').references(() => services.id, { onDelete: 'restrict' }),
     /** The service plus the buffer that follows it. The buffer is copied from the service when booked. */
     period: tstzrange('period').notNull(),
