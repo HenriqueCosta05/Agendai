@@ -19,11 +19,12 @@ Plano escrito antes do código e conferido no fim da sprint. Os [requisitos](spr
 - **Agenda do profissional.** A tabela `professional_occupancy`, mantida por triggers, tem uma exclusion constraint própria. Reservas individuais e aulas ocupam linhas nela, então não se sobrepõem. A vaga de aula não ocupa linha: quem ocupa é a aula.
 - **Capacidade.** `class_sessions` guarda `seats_taken` e `seats_held`, mantidos por triggers, com `CHECK (seats_taken + seats_held <= capacity)`.
 - **Fila.** Aceite, expiração e cancelamento travam a linha da aula (`FOR UPDATE`) antes de ler a fila. A vaga ofertada fica retida em `seats_held`.
-- **Lembretes.** O worker trava a reserva (`FOR SHARE`) antes de enviar. Um cancelamento simultâneo espera o envio, e um cancelamento já confirmado impede o envio.
+- **Lembretes.** O worker trava a reserva (`FOR SHARE`) só para decidir, e envia sem lock. Um cancelamento já confirmado impede o envio. Um cancelamento que chega com o envio em curso não espera por ele, e aquele lembrete pode chegar logo depois (ver ADR 0003).
+- **Justiça entre tenants.** O relay pega os eventos em turnos entre tenants, no máximo 20 de cada por passada, com a expiração de oferta na frente.
 
 ## Entrega pelo menos uma vez
 
-A deduplicação por `event_id` fica em `outbox_events`: o consumidor trava a linha, confere `status = 'pending'`, envia e marca `processed`. Se o processo morrer depois de o servidor SMTP aceitar a mensagem e antes do commit, o e-mail sai de novo, com o mesmo `Message-ID`. Marcar antes de enviar trocaria a duplicidade por perda, e um lembrete repetido é o risco menor.
+A deduplicação por `event_id` fica em `outbox_events`: o consumidor confere `status = 'pending'` sob lock, reivindica o evento por 60 s (`claimed_until`), envia fora da transação e marca `processed`. Se o processo morrer depois de o servidor SMTP aceitar a mensagem e antes do commit, o e-mail sai de novo, com o mesmo `Message-ID`. Marcar antes de enviar trocaria a duplicidade por perda, e um lembrete repetido é o risco menor.
 
 ## Endpoints que o documento não define
 
