@@ -243,6 +243,12 @@ curl -X POST http://localhost:3000/webhooks/payments -H 'Content-Type: applicati
 
 `type` is `payment.succeeded` or `payment.failed`, and sets the booking's `paymentStatus` to `paid` or `failed`. A paid booking stays paid. Nothing else about the booking changes. The same `id` a second time answers `{"duplicate": true}`. A wrong signature or a stale timestamp answers 401.
 
+### The one secret covers every tenant
+
+**This must change before a real provider is connected.** `WEBHOOK_HMAC_SECRET` is a single secret for the whole API, and the tenant comes from the signed body. Whoever holds the secret can mark a booking of any tenant as paid or failed, given the tenant and booking ids. One leak, from the provider or from here, exposes every clinic at once.
+
+A real provider needs a secret per tenant or per provider account. The API must choose the secret from something the sender cannot pick freely, such as a path per account, and take the tenant from that choice instead of the body. It also needs to accept two secrets during a rotation, and to check the amount against what the booking costs, which the API does not store today.
+
 ## Health
 
 `GET /health` answers 200 while the process runs. `GET /ready` answers 200 while the database answers, and `503 DATABASE_UNAVAILABLE` otherwise.

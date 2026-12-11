@@ -14,6 +14,8 @@ Este runbook leva o Agendaí até uma URL pública no Cloud Run e o mantém lá.
 - Um servidor SMTP de captura, que recebe e não entrega, como o sandbox do Mailtrap.
 - Opcional: contas no Grafana Cloud e no Sentry.
 
+**Não ligue um provedor de pagamento real.** O webhook usa um único segredo, `agendai-webhook-secret`, para todos os tenants, e o tenant vem do corpo assinado. Quem tiver o segredo marca como paga ou falha a reserva de qualquer tenant. Isso precisa mudar antes: veja [o segredo do webhook](api.md#the-one-secret-covers-every-tenant).
+
 **Não ligue um SMTP que entregue de verdade.** O cadastro é aberto e não verifica o e-mail, então qualquer pessoa pode criar um cliente com o endereço de um terceiro e agendar para ele. Os tetos de envio limitam o volume, não o destinatário. Troque o SMTP de captura só depois que houver verificação de e-mail.
 
 ## Custo esperado
