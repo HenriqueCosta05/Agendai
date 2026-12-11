@@ -7,8 +7,21 @@ export interface Occasion {
   timeZone: string;
 }
 
-// Names are written by whoever runs the tenant: control characters could forge extra lines in the mail.
-const plain = (value: string) => value.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim();
+const INVISIBLE = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
+const LINE_BREAKS = /[\p{Cc}\p{Zl}\p{Zp}]+/gu;
+const LINKS = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|mailto:)\S*/giu;
+// A dot between a word and what could be a top-level domain: mail clients turn that into a link.
+const DOMAIN_DOT = /(?<=[\p{L}\p{N}-])[.。](?=\p{L}{2})/gu;
+
+// Names are written by whoever runs the tenant, and sign-up is open: they must not carry lines or links.
+const plain = (value: string) =>
+  value
+    .normalize('NFKC')
+    .replace(INVISIBLE, '')
+    .replace(LINE_BREAKS, ' ')
+    .replace(LINKS, '[link removed]')
+    .replace(DOMAIN_DOT, '. ')
+    .trim();
 
 const when = (instant: Date, timeZone: string) =>
   `${toZonedIso(instant, timeZone).slice(0, 16).replace('T', ' at ')} (${timeZone})`;

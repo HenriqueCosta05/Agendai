@@ -51,7 +51,7 @@ The trade-off: a cancellation that arrives after the send started does not wait 
 
 ## Limits on sending
 
-Sign-up is open, so anyone can create a tenant and have the API mail any address. Each tenant may send 200 notifications an hour (`MAIL_LIMIT_PER_TENANT_PER_HOUR`), and the rest wait. Subjects are fixed text. The limit slows abuse and does not stop it: many tenants have many limits, and addresses are not verified.
+Sign-up is open, so anyone can create a tenant and have the API mail any address. Each tenant may send 200 notifications an hour (`MAIL_LIMIT_PER_TENANT_PER_HOUR`), and the rest wait. Subjects are fixed text. Service and unit names appear in the body without links, domain-like dots or invisible characters. Free text of up to 120 characters each remains, so a name can still carry a phone number or a misleading sentence. The limit slows abuse and does not stop it: many tenants have many limits, and addresses are not verified.
 
 ## Consequences
 
