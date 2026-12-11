@@ -13,18 +13,18 @@ const plain = (value: string) => value.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').t
 const when = (instant: Date, timeZone: string) =>
   `${toZonedIso(instant, timeZone).slice(0, 16).replace('T', ' at ')} (${timeZone})`;
 
-const describe = ({ service, unit, startsAt, timeZone }: Occasion) =>
+const summarize = ({ service, unit, startsAt, timeZone }: Occasion) =>
   `${plain(service)} at ${plain(unit)}, on ${when(startsAt, timeZone)}`;
 
 // Subjects are fixed text, so no stored value reaches a mail header.
 export const reminderMessage = (occasion: Occasion) => ({
   subject: 'Reminder of your booking',
-  text: `You are booked for ${describe(occasion)}.`,
+  text: `You are booked for ${summarize(occasion)}.`,
 });
 
 export const offerMessage = (occasion: Occasion, expiresAt: Date) => ({
   subject: 'A seat is available for you',
   text:
-    `A seat opened in ${describe(occasion)}. ` +
+    `A seat opened in ${summarize(occasion)}. ` +
     `Accept it in the app before ${when(expiresAt, occasion.timeZone)}, or it goes to the next person.`,
 });

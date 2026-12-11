@@ -83,6 +83,16 @@ describe('a professional is in one place at a time', () => {
     expect((await admin.post('/class-sessions', over).expect(409)).body.code).toBe('SLOT_TAKEN');
   });
 
+  it('refuses a reschedule onto a class and keeps the booking where it was', async () => {
+    await scheduleClass(api, studio, START, 5);
+    const { body } = await client.book(bookingFor(studio, '2027-04-06T09:00:00+01:00')).expect(201);
+
+    const response = await client.patch(`/bookings/${body.id}/reschedule`, { startsAt: START }).expect(409);
+
+    expect(response.body.code).toBe('SLOT_TAKEN');
+    expect((await client.get(`/bookings/${body.id}`).expect(200)).body.startsAt).toBe('2027-04-06T09:00:00+01:00');
+  });
+
   it('lets exactly one of a class and a booking win the same instant', async () => {
     const body = await classBody();
 
