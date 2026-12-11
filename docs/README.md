@@ -16,6 +16,8 @@ Agendai is a multi-tenant scheduling API for clinics. Each clinic is a tenant, a
 | [Sprint 2 requirements](sprint-2-requirements.md) | Check what Sprint 2 had to deliver and how each item is accepted. |
 | [Sprint 3 requirements](sprint-3-requirements.md) | Check what Sprint 3 has to deliver and how each item is accepted. |
 | [Sprint 3 plan](sprint-3-plan.md) | Read the decisions taken where the requirements are silent (in Portuguese). |
+| [Sprint 4 requirements](sprint-4-requirements.md) | Check what Sprint 4 has to deliver and how each item is accepted. |
+| [Sprint 4 plan](sprint-4-plan.md) | See what depends on the owner's accounts and which decisions were taken (in Portuguese). |
 | [API](api.md) | Call the endpoints with examples, and read the error responses. |
 | [ADR 0001](adr/0001-exclusion-constraint.md) | Learn why an exclusion constraint prevents double bookings. |
 | [ADR 0002](adr/0002-pg-boss-over-redis.md) | Learn why jobs run on pg-boss instead of Redis. |
