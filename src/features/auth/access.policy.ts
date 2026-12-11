@@ -16,6 +16,11 @@ export class AccessPolicy {
     return user?.role === 'admin' || user?.role === 'client';
   }
 
+  /** Accepting a waitlist offer: only the invited client, never someone on their behalf. */
+  acceptOffer(user: User | null) {
+    return user?.role === 'client';
+  }
+
   /** Recording attendance. The service narrows it to the professional of the booking. */
   attend(user: User | null) {
     return user?.role === 'professional';

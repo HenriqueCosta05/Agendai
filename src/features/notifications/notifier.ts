@@ -5,12 +5,13 @@ import type { Env } from '../../shared/config/env.schema.js';
 import { outboxEvents } from '../../shared/database/schema.js';
 import type { Transaction } from '../../shared/database/transaction.js';
 import { REMINDER } from '../../shared/outbox/reminders.js';
+import { OFFERED } from '../../shared/outbox/waitlist-events.js';
 import { Clock } from '../../shared/time/clock.js';
 import { NOTIFICATION_CHANNELS, type Notification, type NotificationChannel } from './notification.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const RETRY_WHEN_LIMITED_MS = 5 * 60 * 1000;
-export const NOTIFICATION_TYPES = [REMINDER, 'waitlist.offered'];
+export const NOTIFICATION_TYPES = [REMINDER, OFFERED];
 
 @Injectable()
 export class Notifier {

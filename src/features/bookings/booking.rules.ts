@@ -4,19 +4,7 @@ import { isWithinBookingWindow, MIN_NOTICE_MS } from '../../shared/time/booking-
 import type { User } from '../users/user.js';
 import type { BookingRecord } from './booking.view.js';
 
-/** The client a booking is for: a client books for themself, an admin names one. */
-export const resolveClientId = (user: User, requested?: string): string => {
-  if (user.role === 'client') {
-    if (requested && requested !== user.id) {
-      throw problem(403, 'FORBIDDEN', 'A client can only book for themself');
-    }
-    return user.id;
-  }
-  if (!requested) {
-    throw problem(400, 'CLIENT_ID_REQUIRED', 'clientId is required when booking for someone else');
-  }
-  return requested;
-};
+export { resolveClientId } from '../users/booked-client.js';
 
 export const assertWithinWindow = (startsAt: Date, now: Date) => {
   if (!isWithinBookingWindow(startsAt, now)) {
@@ -37,6 +25,10 @@ const notReschedulable = (reason: string) => problem(409, 'BOOKING_NOT_RESCHEDUL
 export const assertReschedulable = (booking: BookingRecord, now: Date, role: User['role']) => {
   if (!isActive(booking.status) || booking.startsAt <= now || !booking.serviceId) {
     throw notReschedulable('Only an upcoming, active booking can be rescheduled');
+  }
+  // The class sets the time of a seat.
+  if (booking.classSessionId) {
+    throw notReschedulable('A seat in a class cannot be rescheduled: cancel it and book another class');
   }
   if (role !== 'admin' && booking.startsAt.getTime() - now.getTime() < MIN_NOTICE_MS) {
     throw notReschedulable('A client can only reschedule at least 1 hour before the start');

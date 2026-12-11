@@ -8,8 +8,8 @@ import { withSpan } from '../../shared/tracing/span.js';
 import { calculateAvailability, type BusyPeriod, type WeeklyWindow } from './availability.calculator.js';
 import { toAvailabilityView, type AvailabilityView } from './availability.presenter.js';
 import {
-  findActiveBookings,
   findIndividualServices,
+  findOccupancy,
   findProfessionalIds,
   findTimeOff,
   findWindows,
@@ -67,7 +67,7 @@ export class AvailabilityService {
     const [windows, timeOff, booked] = await Promise.all([
       findWindows(this.db, own),
       findTimeOff(this.db, own, span),
-      findActiveBookings(this.db, own, span),
+      findOccupancy(this.db, own, span),
     ]);
     return { windows, busy: [...timeOff, ...booked] };
   }

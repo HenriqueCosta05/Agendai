@@ -10,6 +10,7 @@ const booking: BookingRecord = {
   professionalId: 'p',
   serviceId: 's',
   clientId: 'me',
+  classSessionId: null,
   status: 'confirmed',
   bufferMin: 10,
   startsAt: new Date('2027-03-29T08:00:00Z'),

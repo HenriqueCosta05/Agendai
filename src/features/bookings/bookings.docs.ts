@@ -7,6 +7,7 @@ const booking = {
   professionalId: '0b7a3c52-8d1e-4a2f-9c3b-7e6d5f4a3b2c',
   serviceId: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
   clientId: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+  classSessionId: null,
   status: 'confirmed',
   startsAt: '2027-03-29T09:00:00+01:00',
   endsAt: '2027-03-29T09:50:00+01:00',

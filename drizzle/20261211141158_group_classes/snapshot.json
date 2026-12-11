@@ -1,0 +1,616 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "03cd9a9c-7203-4e84-961a-0a3a1e408879",
+  "prevIds": [
+    "bc6d1eed-5caf-4fdb-bf7a-87c9bec1f1c4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "waitlist_status"
+      ],
+      "writes": [
+        "s|enum|public.waitlist_status",
+        "n|enum|public.waitlist_status",
+        "e|enum|public.waitlist_status",
+        "n|type|public.waitlist_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "professional_occupancy"
+      ],
+      "writes": [
+        "s|tbl|public.professional_occupancy",
+        "n|tbl|public.professional_occupancy",
+        "e|tbl|public.professional_occupancy",
+        "n|rel|public.professional_occupancy",
+        "n|type|public.professional_occupancy",
+        "n|rel|public.professional_occupancy_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "bookings",
+        "class_session_id"
+      ],
+      "writes": [
+        "s|col|public.bookings.class_session_id",
+        "n|col|public.bookings.class_session_id",
+        "e|col|public.bookings.class_session_id"
+      ],
+      "reads": [
+        "n|tbl|public.bookings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "class_sessions",
+        "professional_id"
+      ],
+      "writes": [
+        "s|col|public.class_sessions.professional_id",
+        "n|col|public.class_sessions.professional_id",
+        "e|col|public.class_sessions.professional_id"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "class_sessions",
+        "buffer_min"
+      ],
+      "writes": [
+        "s|col|public.class_sessions.buffer_min",
+        "n|col|public.class_sessions.buffer_min",
+        "e|col|public.class_sessions.buffer_min"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "class_sessions",
+        "seats_taken"
+      ],
+      "writes": [
+        "s|col|public.class_sessions.seats_taken",
+        "n|col|public.class_sessions.seats_taken",
+        "e|col|public.class_sessions.seats_taken"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "class_sessions",
+        "seats_held"
+      ],
+      "writes": [
+        "s|col|public.class_sessions.seats_held",
+        "n|col|public.class_sessions.seats_held",
+        "e|col|public.class_sessions.seats_held"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "waitlist_entries",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.waitlist_entries.status",
+        "n|col|public.waitlist_entries.status",
+        "e|col|public.waitlist_entries.status"
+      ],
+      "reads": [
+        "n|tbl|public.waitlist_entries",
+        "n|sch|public",
+        "n|enum|public.waitlist_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bookings",
+        "bookings_class_seat_uq"
+      ],
+      "writes": [
+        "s|idx|public.bookings_class_seat_uq",
+        "n|idx|public.bookings_class_seat_uq",
+        "e|idx|public.bookings_class_seat_uq",
+        "n|rel|public.bookings_class_seat_uq"
+      ],
+      "reads": [
+        "n|tbl|public.bookings",
+        "n|sch|public",
+        "n|col|public.bookings.class_session_id",
+        "n|col|public.bookings.client_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "class_sessions",
+        "class_sessions_tenant_period_idx"
+      ],
+      "writes": [
+        "s|idx|public.class_sessions_tenant_period_idx",
+        "n|idx|public.class_sessions_tenant_period_idx",
+        "e|idx|public.class_sessions_tenant_period_idx",
+        "n|rel|public.class_sessions_tenant_period_idx"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public",
+        "n|col|public.class_sessions.tenant_id",
+        "n|col|public.class_sessions.period"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bookings"
+      ],
+      "writes": [
+        "s|fk|public.bookings.bookings_class_session_id_class_sessions_id_fkey",
+        "n|fk|public.bookings.bookings_class_session_id_class_sessions_id_fkey",
+        "e|fk|public.bookings.bookings_class_session_id_class_sessions_id_fkey",
+        "n|con|public.bookings.bookings_class_session_id_class_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bookings",
+        "n|sch|public",
+        "n|tbl|public.class_sessions",
+        "n|sch|public",
+        "n|col|public.bookings.class_session_id",
+        "n|col|public.class_sessions.id",
+        "e|uniqueness|public.class_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "class_sessions"
+      ],
+      "writes": [
+        "s|fk|public.class_sessions.class_sessions_professional_id_professionals_id_fkey",
+        "n|fk|public.class_sessions.class_sessions_professional_id_professionals_id_fkey",
+        "e|fk|public.class_sessions.class_sessions_professional_id_professionals_id_fkey",
+        "n|con|public.class_sessions.class_sessions_professional_id_professionals_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public",
+        "n|tbl|public.professionals",
+        "n|sch|public",
+        "n|col|public.class_sessions.professional_id",
+        "n|col|public.professionals.id",
+        "e|uniqueness|public.professionals.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "professional_occupancy"
+      ],
+      "writes": [
+        "s|fk|public.professional_occupancy.professional_occupancy_tenant_id_tenants_id_fkey",
+        "n|fk|public.professional_occupancy.professional_occupancy_tenant_id_tenants_id_fkey",
+        "e|fk|public.professional_occupancy.professional_occupancy_tenant_id_tenants_id_fkey",
+        "n|con|public.professional_occupancy.professional_occupancy_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.professional_occupancy",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.professional_occupancy.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "class_sessions"
+      ],
+      "writes": [
+        "s|ck|public.class_sessions.class_sessions_seats_within_capacity",
+        "n|ck|public.class_sessions.class_sessions_seats_within_capacity",
+        "e|ck|public.class_sessions.class_sessions_seats_within_capacity",
+        "n|con|public.class_sessions.class_sessions_seats_within_capacity"
+      ],
+      "reads": [
+        "n|tbl|public.class_sessions",
+        "n|sch|public",
+        "n|col|public.class_sessions.seats_taken",
+        "n|col|public.class_sessions.seats_held",
+        "n|col|public.class_sessions.capacity"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "professional_occupancy",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "waitlist_status",
+        "values": [
+          "waiting",
+          "offered",
+          "accepted",
+          "expired"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bookings",
+        "name": "class_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "professional_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "buffer_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "seats_taken",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "seats_held",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "professional_occupancy",
+        "name": "source_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "professional_occupancy",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "professional_occupancy",
+        "name": "professional_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "professional_occupancy",
+        "name": "period",
+        "type": "tstzrange",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waitlist_entries",
+        "name": "status",
+        "type": "waitlist_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'waiting'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bookings",
+        "name": "bookings_class_seat_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "class_session_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "client_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" IN ('pending', 'confirmed')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "class_sessions_tenant_period_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "period",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gist",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bookings",
+        "name": "bookings_class_session_id_class_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "class_session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "class_sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "class_sessions_professional_id_professionals_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "professional_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "professionals",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "professional_occupancy",
+        "name": "professional_occupancy_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "professional_occupancy",
+        "name": "professional_occupancy_pkey",
+        "columns": [
+          "source_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
+        "name": "class_sessions_seats_within_capacity",
+        "value": "\"seats_taken\" >= 0 AND \"seats_held\" >= 0 AND \"seats_taken\" + \"seats_held\" <= \"capacity\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

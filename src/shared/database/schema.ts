@@ -1,27 +1,9 @@
-import {
-  boolean,
-  check,
-  customType,
-  index,
-  integer,
-  json,
-  jsonb,
-  pgEnum,
-  pgTable,
-  smallint,
-  text,
-  time,
-  timestamp,
-  unique,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { check, index, integer, pgEnum, pgTable, smallint, text, time, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
+import { at, tenantId, tstzrange } from './columns.js';
 
-const at = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
-
-export const tstzrange = customType<{ data: string; driverData: string }>({
-  dataType: () => 'tstzrange',
-});
+export { tenants, tstzrange } from './columns.js';
+export * from './infrastructure-schema.js';
 
 export const userRole = pgEnum('user_role', ['admin', 'professional', 'client']);
 export const bookingStatus = pgEnum('booking_status', [
@@ -32,19 +14,7 @@ export const bookingStatus = pgEnum('booking_status', [
   'no_show',
   'late_cancel',
 ]);
-// processed: delivered. cancelled: superseded or no longer wanted, never delivered. failed: dead-lettered.
-export const outboxStatus = pgEnum('outbox_status', ['pending', 'processed', 'failed', 'cancelled']);
-
-export const tenants = pgTable('tenants', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
-  createdAt: at('created_at').notNull().defaultNow(),
-});
-
-const tenantId = () =>
-  uuid('tenant_id')
-    .notNull()
-    .references(() => tenants.id, { onDelete: 'cascade' });
+export const waitlistStatus = pgEnum('waitlist_status', ['waiting', 'offered', 'accepted', 'expired']);
 
 export const users = pgTable(
   'users',
@@ -151,6 +121,43 @@ export const timeOff = pgTable(
   ],
 );
 
+export const classSessions = pgTable(
+  'class_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    serviceId: uuid('service_id')
+      .notNull()
+      .references(() => services.id, { onDelete: 'restrict' }),
+    // Nullable for rows older than this column; a NOT VALID check written in SQL requires it from then on.
+    professionalId: uuid('professional_id').references(() => professionals.id, { onDelete: 'restrict' }),
+    /** The service plus the buffer that follows it, as for a booking. */
+    period: tstzrange('period').notNull(),
+    bufferMin: integer('buffer_min').notNull().default(0),
+    capacity: integer('capacity').notNull(),
+    /** Kept by triggers: seats booked, and seats held for a waitlist offer. */
+    seatsTaken: integer('seats_taken').notNull().default(0),
+    seatsHeld: integer('seats_held').notNull().default(0),
+  },
+  (table) => [
+    index('class_sessions_tenant_id_idx').on(table.tenantId),
+    index('class_sessions_tenant_period_idx').using('gist', table.tenantId, table.period),
+    check('class_sessions_capacity_positive', sql`${table.capacity} >= 1`),
+    check(
+      'class_sessions_seats_within_capacity',
+      sql`${table.seatsTaken} >= 0 AND ${table.seatsHeld} >= 0 AND ${table.seatsTaken} + ${table.seatsHeld} <= ${table.capacity}`,
+    ),
+  ],
+);
+
+// What occupies a professional: individual bookings and class sessions, written only by triggers.
+export const professionalOccupancy = pgTable('professional_occupancy', {
+  sourceId: uuid('source_id').primaryKey(),
+  tenantId: tenantId(),
+  professionalId: uuid('professional_id').notNull(),
+  period: tstzrange('period').notNull(),
+});
+
 export const bookings = pgTable(
   'bookings',
   {
@@ -164,6 +171,8 @@ export const bookings = pgTable(
       .references(() => users.id, { onDelete: 'restrict' }),
     // Nullable for rows older than this column; a trigger written in SQL requires it on every new booking.
     serviceId: uuid('service_id').references(() => services.id, { onDelete: 'restrict' }),
+    /** Set on a seat of a group class. Seats of one class overlap by design. */
+    classSessionId: uuid('class_session_id').references(() => classSessions.id, { onDelete: 'restrict' }),
     /** The service plus the buffer that follows it. The buffer is copied from the service when booked. */
     period: tstzrange('period').notNull(),
     bufferMin: integer('buffer_min').notNull().default(0),
@@ -175,6 +184,9 @@ export const bookings = pgTable(
     createdAt: at('created_at').notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('bookings_class_seat_uq')
+      .on(table.classSessionId, table.clientId)
+      .where(sql`${table.status} IN ('pending', 'confirmed')`),
     index('bookings_absences_idx')
       .on(table.tenantId, table.clientId, table.absenceAt)
       .where(sql`${table.absenceAt} IS NOT NULL`),
@@ -183,37 +195,6 @@ export const bookings = pgTable(
     // Serves the tenant's listing by period. Without it no index of this table starts with tenant_id.
     index('bookings_tenant_period_idx').using('gist', table.tenantId, table.period),
     check('bookings_buffer_non_negative', sql`${table.bufferMin} >= 0`),
-  ],
-);
-
-// Records of @nestjs/idempotency. `key` is a digest of tenant, user and client key, so there is no tenant_id.
-export const idempotencyKeys = pgTable(
-  'idempotency_keys',
-  {
-    key: text('key').primaryKey(),
-    fingerprint: text('fingerprint').notNull(),
-    owner: text('owner'),
-    // json, not jsonb: a stored response may contain U+0000, which jsonb refuses.
-    response: json('response').$type<Record<string, unknown>>(),
-    expiresAt: at('expires_at').notNull(),
-  },
-  (table) => [index('idempotency_keys_expires_at_idx').on(table.expiresAt)],
-);
-
-export const classSessions = pgTable(
-  'class_sessions',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    tenantId: tenantId(),
-    serviceId: uuid('service_id')
-      .notNull()
-      .references(() => services.id, { onDelete: 'restrict' }),
-    period: tstzrange('period').notNull(),
-    capacity: integer('capacity').notNull(),
-  },
-  (table) => [
-    index('class_sessions_tenant_id_idx').on(table.tenantId),
-    check('class_sessions_capacity_positive', sql`${table.capacity} >= 1`),
   ],
 );
 
@@ -229,6 +210,7 @@ export const waitlistEntries = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
+    status: waitlistStatus('status').notNull().default('waiting'),
     offeredAt: at('offered_at'),
     expiresAt: at('expires_at'),
   },
@@ -236,53 +218,5 @@ export const waitlistEntries = pgTable(
     index('waitlist_entries_tenant_id_idx').on(table.tenantId),
     unique('waitlist_session_client_uq').on(table.sessionId, table.clientId),
     unique('waitlist_session_position_uq').on(table.sessionId, table.position),
-  ],
-);
-
-export const outboxEvents = pgTable(
-  'outbox_events',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    tenantId: tenantId(),
-    type: text('type').notNull(),
-    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
-    status: outboxStatus('status').notNull().default('pending'),
-    attempts: integer('attempts').notNull().default(0),
-    /** The booking or waitlist entry the event is about, to cancel what it supersedes. */
-    aggregateId: uuid('aggregate_id').notNull(),
-    /** When the event may be delivered, on the application clock. */
-    dueAt: at('due_at').notNull(),
-    dispatchedAt: at('dispatched_at'),
-    processedAt: at('processed_at'),
-    lastError: text('last_error'),
-    createdAt: at('created_at').notNull().defaultNow(),
-  },
-  (table) => [
-    index('outbox_events_status_idx').on(table.status, table.createdAt),
-    index('outbox_events_due_idx')
-      .on(table.dueAt)
-      .where(sql`${table.status} = 'pending' AND ${table.dispatchedAt} IS NULL`),
-    index('outbox_events_aggregate_idx').on(table.tenantId, table.aggregateId),
-    index('outbox_events_sent_idx').on(table.tenantId, table.processedAt),
-  ],
-);
-
-export const refreshTokens = pgTable(
-  'refresh_tokens',
-  {
-    id: text('id').primaryKey(),
-    familyId: text('family_id').notNull(),
-    userId: text('user_id').notNull(),
-    createdAt: at('created_at').notNull(),
-    expiresAt: at('expires_at').notNull(),
-    familyExpiresAt: at('family_expires_at').notNull(),
-    usedAt: at('used_at'),
-    revoked: boolean('revoked').notNull().default(false),
-    claims: jsonb('claims').$type<Record<string, unknown>>(),
-  },
-  (table) => [
-    index('refresh_tokens_family_id_idx').on(table.familyId),
-    index('refresh_tokens_user_id_idx').on(table.userId),
-    index('refresh_tokens_family_expires_at_idx').on(table.familyExpiresAt),
   ],
 );

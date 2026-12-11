@@ -6,6 +6,7 @@ import { EmailChannel } from './email.channel.js';
 import { NOTIFICATION_CHANNELS, type NotificationChannel } from './notification.js';
 import { Notifier } from './notifier.js';
 import { ReminderHandler } from './reminder.handler.js';
+import { WaitlistOfferHandler } from './waitlist-offer.handler.js';
 import { WhatsAppMockChannel } from './whatsapp-mock.channel.js';
 
 const mailOptions = (config: ConfigService<Env, true>) => ({
@@ -31,6 +32,7 @@ const mailOptions = (config: ConfigService<Env, true>) => ({
     },
     Notifier,
     ReminderHandler,
+    WaitlistOfferHandler,
   ],
   exports: [Notifier],
 })
