@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Run once by the project owner. Creates billable resources. Safe to run again.
-#   GCP_PROJECT_ID=... GITHUB_REPOSITORY=owner/name infra/gcp/setup.sh
+#   GCP_PROJECT_ID=... GITHUB_REPOSITORY_ID=... infra/gcp/setup.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 . ./env.sh
-: "${GITHUB_REPOSITORY:?set GITHUB_REPOSITORY to owner/name}"
+# The number, not owner/name: a name can be taken by someone else after a rename or a deletion.
+if ! [[ "${GITHUB_REPOSITORY_ID:-}" =~ ^[0-9]+$ ]]; then
+  echo "set GITHUB_REPOSITORY_ID to the numeric id: gh api repos/<owner>/<name> --jq .id" >&2
+  exit 1
+fi
 
 gcloud config set project "$GCP_PROJECT_ID"
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com \
@@ -44,18 +48,21 @@ done
 # Only a push to main of this repository gets in; a pull request, from a fork or not, does not.
 gcloud iam workload-identity-pools describe github --location global >/dev/null 2>&1 ||
   gcloud iam workload-identity-pools create github --location global
-gcloud iam workload-identity-pools providers describe github --location global \
-  --workload-identity-pool github >/dev/null 2>&1 ||
-  gcloud iam workload-identity-pools providers create-oidc github --location global \
-    --workload-identity-pool github \
-    --issuer-uri https://token.actions.githubusercontent.com \
-    --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository" \
-    --attribute-condition "assertion.repository=='$GITHUB_REPOSITORY' && assertion.ref=='refs/heads/main' && assertion.event_name=='push'"
+provider=(github --location global --workload-identity-pool github)
+# Updated when it exists, so that running this again applies the condition written here.
+verb=create-oidc
+if gcloud iam workload-identity-pools providers describe "${provider[@]}" >/dev/null 2>&1; then
+  verb=update-oidc
+fi
+gcloud iam workload-identity-pools providers "$verb" "${provider[@]}" \
+  --issuer-uri https://token.actions.githubusercontent.com \
+  --attribute-mapping "google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" \
+  --attribute-condition "assertion.repository_id=='$GITHUB_REPOSITORY_ID' && assertion.ref=='refs/heads/main' && assertion.event_name=='push'"
 
 number="$(gcloud projects describe "$GCP_PROJECT_ID" --format 'value(projectNumber)')"
 pool="projects/$number/locations/global/workloadIdentityPools/github"
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_ACCOUNT" --role roles/iam.workloadIdentityUser \
-  --member "principalSet://iam.googleapis.com/$pool/attribute.repository/$GITHUB_REPOSITORY" >/dev/null
+  --member "principalSet://iam.googleapis.com/$pool/attribute.repository_id/$GITHUB_REPOSITORY_ID" >/dev/null
 
 echo "Repository variables to set in GitHub:"
 echo "  GCP_PROJECT_ID=$GCP_PROJECT_ID"

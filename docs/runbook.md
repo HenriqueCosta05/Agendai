@@ -34,10 +34,11 @@ O alerta de orçamento só avisa por e-mail. Ele não interrompe gastos.
 
 A ordem importa: os logins do banco dependem dos papéis que a primeira migration cria.
 
-1. Crie os recursos do Google Cloud. O script cria contas de serviço, o repositório de imagens, os segredos vazios e a Workload Identity Federation, que só aceita um push na `main` deste repositório. Nenhuma chave JSON é gerada.
+1. Crie os recursos do Google Cloud. O script cria contas de serviço, o repositório de imagens, os segredos vazios e a Workload Identity Federation, que só aceita um push na `main` deste repositório. O repositório é identificado pelo número, que não muda nem passa a outro dono, diferente do nome. Nenhuma chave JSON é gerada.
 
 ```bash
-GCP_PROJECT_ID=<projeto> GITHUB_REPOSITORY=<dono>/<repo> infra/gcp/setup.sh
+GITHUB_REPOSITORY_ID="$(gh api repos/<dono>/<repo> --jq .id)"
+GCP_PROJECT_ID=<projeto> GITHUB_REPOSITORY_ID="$GITHUB_REPOSITORY_ID" infra/gcp/setup.sh
 ```
 
 2. Crie o banco e aplique as migrations como dono, da sua máquina. Use o endereço direto, sem pooler, com `sslmode=require`.
