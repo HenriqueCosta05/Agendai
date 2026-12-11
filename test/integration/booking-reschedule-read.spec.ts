@@ -1,5 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bookings } from '../../src/shared/database/schema.js';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { NOW, startApi, type Api, type Caller } from './support/api.js';
 import { bookingFor, seedTenant, type Studio } from './support/fixtures.js';
 
@@ -57,25 +56,39 @@ describe('RF-06 reschedule', () => {
   });
 });
 
-// Too close to be booked through the API, so it is written to the table.
-const addImminent = async (minutesAhead: number) => {
-  const start = NOW.getTime() + minutesAhead * 60_000;
-  const period = `[${new Date(start).toISOString()},${new Date(start + 3_600_000).toISOString()})`;
-  const { tenantId, serviceId, clientId, professional } = studio;
-  const row = { tenantId, serviceId, clientId, professionalId: professional.id, period, bufferMin: 10 };
-  const values = { ...row, status: 'confirmed' as const, idempotencyKey: 'imminent' };
-  const [{ id }] = await api.db.insert(bookings).values(values).returning({ id: bookings.id });
-  return id;
-};
+const minutesBefore = (startsAt: string, minutes: number) => new Date(Date.parse(startsAt) - minutes * 60_000);
 
 describe('RF-06 notice for rescheduling', () => {
-  it('stops a client less than 1 hour before the start, and not an admin', async () => {
-    const id = await addImminent(59);
+  afterEach(() => api.clock.set(NOW));
 
-    const refused = await moveTo(client, id, '2027-03-23T09:00:00+00:00').expect(409);
+  it.each([
+    ['2027-04-19', '12h01', 12 * 60 + 1, 200],
+    ['2027-04-20', 'exactly 12h', 12 * 60, 200],
+    ['2027-04-21', '11h59', 12 * 60 - 1, 409],
+  ])('answers a client on %s, %s before the start', async (date, _notice, minutes, status) => {
+    const booking = await create(client, date, '09:00');
+    api.clock.set(minutesBefore(booking.startsAt, minutes));
 
-    expect(refused.body.code).toBe('BOOKING_NOT_RESCHEDULABLE');
-    await moveTo(admin, id, '2027-03-23T09:00:00+00:00').expect(200);
+    const response = await moveTo(client, booking.id, iso(date, '11:00'));
+
+    expect(response.status).toBe(status);
+    expect(response.body.code).toBe(status === 409 ? 'BOOKING_NOT_RESCHEDULABLE' : undefined);
+  });
+
+  it('does not let a client move a late booking away and then cancel it free', async () => {
+    const booking = await create(client, '2027-04-22', '09:00');
+    api.clock.set(minutesBefore(booking.startsAt, 2 * 60));
+
+    await moveTo(client, booking.id, iso('2027-05-03', '09:00')).expect(409);
+
+    expect((await client.post(`/bookings/${booking.id}/cancel`).expect(200)).body.status).toBe('late_cancel');
+  });
+
+  it('lets an admin move a booking at any time before it starts', async () => {
+    const booking = await create(client, '2027-04-23', '09:00');
+    api.clock.set(minutesBefore(booking.startsAt, 1));
+
+    await moveTo(admin, booking.id, iso('2027-04-26', '09:00')).expect(200);
   });
 });
 

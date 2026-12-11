@@ -35,6 +35,7 @@ describe('OpenAPI', () => {
   });
 
   it.each([
+    ['/bookings/{id}/reschedule', 'patch', 'at least 12 hours before the start'],
     ['/bookings/{id}/cancel', 'post', 'BOOKING_NOT_CANCELLABLE'],
     ['/bookings/{id}/attendance', 'patch', 'ATTENDANCE_TOO_EARLY'],
     ['/class-sessions', 'post', 'SLOT_TAKEN'],

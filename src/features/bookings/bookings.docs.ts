@@ -47,7 +47,10 @@ export const CreateBookingDocs = () =>
 
 export const RescheduleBookingDocs = () =>
   applyDecorators(
-    ApiOperation({ summary: 'Move an upcoming booking, keeping its length' }),
+    ApiOperation({
+      summary: 'Move an upcoming booking, keeping its length',
+      description: 'A client needs the current start to be 12 hours or more away. An admin has no such limit.',
+    }),
     ApiOkResponse({ description: 'The booking at its new time', example: booking }),
     ApiProblems(
       invalidRequest,
@@ -56,7 +59,7 @@ export const RescheduleBookingDocs = () =>
       [403, 'FORBIDDEN', 'Forbidden resource'],
       notFound,
       slotTaken,
-      [409, 'BOOKING_NOT_RESCHEDULABLE', 'Only an upcoming, active booking can be rescheduled'],
+      [409, 'BOOKING_NOT_RESCHEDULABLE', 'A client can only reschedule at least 12 hours before the start'],
       window,
       schedule,
     ),

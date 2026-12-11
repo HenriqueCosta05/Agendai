@@ -176,7 +176,8 @@ The booking rules:
 - `Idempotency-Key` is a UUID that identifies one attempt. Retrying with the same key and body returns the first outcome for 24 hours, including a `409`. Use a new key to try again.
 - The same key with another body returns `422 IDEMPOTENCY_MISMATCH`.
 - A rescheduled booking keeps its length. A past or inactive booking returns `409 BOOKING_NOT_RESCHEDULABLE`.
-- A client can reschedule only while the current start is at least 1 hour away, and receives the same code after that. An admin has no such limit, and the new time must still be inside the booking window.
+- A client can reschedule only while the current start is 12 hours or more away, the same limit as free cancellation, and receives the same code after that. An admin has no such limit, and the new time must still be inside the booking window.
+- A seat in a class cannot be rescheduled by anyone: cancel it and book another class.
 
 ## Cancellation, attendance and the block
 

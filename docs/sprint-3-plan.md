@@ -59,9 +59,9 @@ O documento cita só `POST /class-sessions/:id/waitlist`. O mínimo para usar au
 | Capacidade da aula | Copiada do serviço, que precisa ter capacidade 2 ou mais |
 | Limite de envio | 200 notificações por hora por tenant; o excedente espera 5 minutos |
 
-## Risco aberto: remarcar para escapar da política de 12h
+## Remarcação: 12h, decidido pelo dono do projeto
 
-Um cliente remarca até 1h antes para uma data distante e depois cancela sem falta. A regra de remarcação não foi alterada. Proposta, a decidir pelo dono do projeto: continuar permitindo remarcar até 1h antes, mas, quando a remarcação ocorrer a menos de 12h do início, marcar a reserva para que qualquer cancelamento posterior conte como falta. A alternativa mais simples é exigir 12h de antecedência também para remarcar.
+Com o limite de 1h da Sprint 2, um cliente remarcava para uma data distante e depois cancelava sem falta. Agora o cliente só remarca se o início atual estiver a 12h ou mais, a mesma fronteira do cancelamento grátis. O admin continua sem limite. Isso muda o comportamento entregue na Sprint 2.
 
 ## Fora desta sprint
 

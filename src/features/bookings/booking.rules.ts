@@ -1,6 +1,7 @@
 import { activeBookingStatuses } from '../../shared/database/ranges.js';
 import { problem } from '../../shared/errors/problem.js';
-import { isWithinBookingWindow, MIN_NOTICE_MS } from '../../shared/time/booking-window.js';
+import { isWithinBookingWindow } from '../../shared/time/booking-window.js';
+import { isFreeCancellation } from '../absences/absence.rules.js';
 import type { User } from '../users/user.js';
 import type { BookingRecord } from './booking.view.js';
 
@@ -30,8 +31,9 @@ export const assertReschedulable = (booking: BookingRecord, now: Date, role: Use
   if (booking.classSessionId) {
     throw notReschedulable('A seat in a class cannot be rescheduled: cancel it and book another class');
   }
-  if (role !== 'admin' && booking.startsAt.getTime() - now.getTime() < MIN_NOTICE_MS) {
-    throw notReschedulable('A client can only reschedule at least 1 hour before the start');
+  // The limit of free cancellation, or a late booking could be moved far away and then cancelled free.
+  if (role !== 'admin' && !isFreeCancellation(booking.startsAt, now)) {
+    throw notReschedulable('A client can only reschedule at least 12 hours before the start');
   }
 };
 
