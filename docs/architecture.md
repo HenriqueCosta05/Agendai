@@ -8,7 +8,7 @@ The Agendai API is a NestJS application in front of PostgreSQL. The code is orga
 
 ## Containers
 
-Docker Compose starts four services. The database comes up first. The `migrate` service then applies the migrations and exits, and the API starts only after that succeeds. Prometheus scrapes the API's metrics endpoint.
+Docker Compose starts five services, counting Mailpit, which catches e-mail locally. The database comes up first. The `migrate` service then applies the migrations and exits, and the API starts only after that succeeds. Prometheus scrapes the API's metrics endpoint.
 
 ![System architecture: the API, the migrate job, PostgreSQL and Prometheus inside the Compose network, and NestJS Observe outside it](diagrams/system-architecture.svg)
 
@@ -41,6 +41,14 @@ A request that writes data passes through three steps: the bearer token resolves
 
 `POST /bookings` passes the idempotency interceptor, then validates the references, the booking window and the schedule grid. The insert runs in a transaction, and the [exclusion constraint](adr/0001-exclusion-constraint.md) decides between concurrent requests. Queries inside a transaction must use that transaction: a query on the pool could wait for a connection that the waiting transactions hold.
 
+## Background work
+
+A request never sends mail. It writes events to `outbox_events` in its own transaction, and the worker in `features/outbox` delivers them through pg-boss. Features register a handler for each event type in `shared/outbox`. Notifications leave through the `NotificationChannel` interface, so replacing a channel changes only `notifications.module.ts`. See [ADR 0002](adr/0002-pg-boss-over-redis.md) and [ADR 0003](adr/0003-transactional-outbox.md).
+
+Every rule that depends on time reads the injected `Clock`, and lint refuses `new Date()` and `Date.now()` elsewhere. Three things still run on other clocks: idempotency records on the database clock, token lifetimes and rate limits in their libraries, and queue retry delays in pg-boss.
+
+Changes to the seats or the waitlist of a class lock the `class_sessions` row first.
+
 ## Tenancy
 
 The database uses one shared schema. Every business table has a `tenant_id` column. The access token identifies a user, and that user's `tenantId` scopes every query in the services. A request cannot name a tenant. A body field called `tenantId` is ignored.
@@ -59,10 +67,10 @@ There are three roles. Every route is protected by `@Can()` or `@Public()`. A ro
 | `professional` | Yes | No | No |
 | `client` | Yes | No | No |
 
-Bookings have their own rules: admins and clients create and reschedule them, and each role reads a different set. See [Bookings](api.md#bookings).
+Bookings have their own rules: admins and clients create, reschedule and cancel them, the professional of a booking records attendance, and each role reads a different set. See [Bookings](api.md#bookings).
 
 The rules live in `AccessPolicy` (`src/features/auth/access.policy.ts`). A signed-in user who lacks the role receives `403 Forbidden`. A request without a valid token receives `401 Unauthorized`.
 
 ## Current scope
 
-The API covers sign-up and sign-in, members, the CRUD endpoints for units, services and professionals, availability and individual bookings. No endpoint writes to schedules or time off yet, so they are filled directly in the database. Class sessions, the waitlist, reminders, cancellation and the outbox have tables or plans but no endpoints. The [API](api.md) page lists what is available today.
+The API covers sign-up and sign-in, members, the CRUD endpoints for units, services and professionals, availability, bookings, cancellation, attendance, group classes with waitlists and e-mail reminders. No endpoint writes to schedules or time off yet, so they are filled directly in the database. The [API](api.md) page lists what is available today.

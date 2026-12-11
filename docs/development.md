@@ -16,7 +16,7 @@ The daily workflow comes down to three things: setup, the checks that run before
 
 ```bash
 cp .env.example .env
-docker compose up -d db
+docker compose up -d db mailpit
 npm install
 npm run db:migrate
 npm run start:dev -- --env-file .env
@@ -110,6 +110,7 @@ The receipts that Archify writes live in `docs/diagrams/.archify/`, which is ign
 There are two suites:
 
 - `npm test` runs the unit tests and an HTTP smoke test. Neither needs a database, and both are part of the gate.
-- `npm run test:integration` starts `postgres:17.12-alpine` through Testcontainers, applies every migration to the empty database and runs `test/integration/`. The suite includes the latency measurement over 10,000 bookings, whose result is printed.
+- Time never passes by itself in tests: `TestClock` in `test/integration/support/clock.ts` moves it, and the worker runs one pass at a time with `runOnce()`.
+- `npm run test:integration` starts `postgres:17.12-alpine` through Testcontainers, plus Mailpit for the e-mail test, applies every migration to the empty database and runs `test/integration/`. The suite includes the latency measurement over 10,000 bookings, whose result is printed.
 
 The workflow in `.github/workflows/ci.yml` runs the gate, the build, the integration suite and the migrations on every pull request and on pushes to `main`.

@@ -22,6 +22,10 @@ ALTER TABLE "bookings" ADD CONSTRAINT "bookings_no_overlap"
 
 The API inserts or updates without checking for conflicts first. PostgreSQL error `23P01` becomes `409 SLOT_TAKEN`. The `btree_gist` extension, which the constraint needs, is created by the same versioned migration.
 
+## Sprint 3: group classes
+
+Seats of one class share a time, so `bookings_no_overlap` now covers only bookings without a `class_session_id`. A second constraint, `professional_occupancy_no_overlap`, covers individual bookings and class sessions together. Triggers keep that table, so a class and an individual booking cannot overlap.
+
 ## Why not SELECT FOR UPDATE
 
 `SELECT ... FOR UPDATE` locks rows that exist. A free time has no row, so two transactions both find nothing, both lock nothing and both insert. Closing that gap needs another measure:

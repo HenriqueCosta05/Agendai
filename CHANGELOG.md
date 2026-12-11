@@ -4,8 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Availability and booking conflicts now include group classes. Booking responses carry `classSessionId`.
+- In production the API needs `SMTP_URL` while the outbox worker is enabled.
+- The database role needs to create the `pgboss` schema on the first start.
+
 ### Added
 
+- `POST /bookings/:id/cancel` and `PATCH /bookings/:id/attendance`. A late cancellation becomes `late_cancel`, and 3 absences in 30 days block the client for 7 days.
+- Group classes: `POST` and `GET /class-sessions`, seats, and a waitlist with 30 minute offers.
+- E-mail reminders 24 and 2 hours before a booking, from a transactional outbox delivered by pg-boss, with 5 attempts and a dead letter.
+- Queue metrics at `GET /metrics`, and Mailpit in Docker Compose.
+- ADRs 0002 and 0003, and the Sprint 3 requirements.
 - `POST /bookings` books a professional for a service. The `Idempotency-Key` header (UUID) is required, and the first outcome is replayed for 24 hours.
 - `PATCH /bookings/:id/reschedule` moves a booking in one transaction, keeping its length.
 - `GET /bookings` and `GET /bookings/:id`: admins see the tenant, clients their own bookings, professionals their own agenda.

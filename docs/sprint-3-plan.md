@@ -4,7 +4,7 @@ description: Plano da Sprint 3, com a ordem das entregas, o desenho de concorrê
 
 # Sprint 3: plano e decisões
 
-Plano escrito antes do código. Os [requisitos](sprint-3-requirements.md) mandam; esta página registra como eles são atendidos e o que foi decidido onde eles não falam nada.
+Plano escrito antes do código e conferido no fim da sprint. Os [requisitos](sprint-3-requirements.md) mandam; esta página registra como eles são atendidos e o que foi decidido onde eles não falam nada.
 
 ## Ordem das entregas
 
@@ -53,6 +53,14 @@ O documento cita só `POST /class-sessions/:id/waitlist`. O mínimo para usar au
 | Cliente suspenso na fila | Não recebe oferta e continua na fila |
 | Reserva sem `service_id` | Pode ser cancelada, com a mesma regra das 12h. Presença responde 409 |
 | Remarcar uma vaga de aula | Não permitido: cancele e reserve outra |
+| Cancelar o que já está cancelado | 200 com a reserva como está |
+| Convidado que reserva em vez de aceitar | Consome a própria oferta |
+| Capacidade da aula | Copiada do serviço, que precisa ter capacidade 2 ou mais |
+| Limite de envio | 200 notificações por hora por tenant; o excedente espera 5 minutos |
+
+## Risco aberto: remarcar para escapar da política de 12h
+
+Um cliente remarca até 1h antes para uma data distante e depois cancela sem falta. A regra de remarcação não foi alterada. Proposta, a decidir pelo dono do projeto: continuar permitindo remarcar até 1h antes, mas, quando a remarcação ocorrer a menos de 12h do início, marcar a reserva para que qualquer cancelamento posterior conte como falta. A alternativa mais simples é exigir 12h de antecedência também para remarcar.
 
 ## Fora desta sprint
 
