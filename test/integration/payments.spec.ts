@@ -64,7 +64,9 @@ const send = (payload: object, { timestamp = secondsFromNow(0), ...rest }: Sendi
     .set('Content-Type', 'application/json')
     .set('X-Webhook-Timestamp', timestamp)
     .set('X-Webhook-Signature', rest.signature ?? signWebhook(key, timestamp, signed))
-    .send(rest.body ?? signed);
+    // As bytes: with a text body Node encodes the headers as UTF-8 too, and a server never sees a lone é.
+    .serialize((body: string) => body)
+    .send(Buffer.from(rest.body ?? signed));
 };
 
 const recorded = (eventId: string) => api.db.select().from(paymentEvents).where(eq(paymentEvents.eventId, eventId));
@@ -104,6 +106,8 @@ describe('RF-16 payment webhook', () => {
 
   it.each([
     ['a wrong signature', { signature: `sha256=${'0'.repeat(64)}` }],
+    // As long as a real one in characters, one byte longer once encoded.
+    ['a signature with a character outside ASCII', { signature: `sha256=é${'0'.repeat(63)}` }],
     ['no signature', { signature: '' }],
     ['a signature of another body', { body: '{"id":"evt_changed"}' }],
   ])('answers 401 to %s and records nothing', async (_case, sending) => {

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Env } from '../../shared/config/env.schema.js';
 import { problem } from '../../shared/errors/problem.js';
 import { Clock } from '../../shared/time/clock.js';
@@ -20,7 +20,9 @@ const TOLERANCE_MS = 5 * 60_000;
 export const signWebhook = (secret: string, timestamp: string, body: Buffer | string) =>
   `sha256=${createHmac('sha256', secret).update(`${timestamp}.`).update(body).digest('hex')}`;
 
-const sameText = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+// Digests always have the same length, which timingSafeEqual requires: characters are not bytes.
+const digest = (value: string) => createHash('sha256').update(value).digest();
+const sameText = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
 
 @Injectable()
 export class WebhookSignatureGuard implements CanActivate {
