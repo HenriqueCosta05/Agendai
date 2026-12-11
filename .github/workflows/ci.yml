@@ -74,3 +74,35 @@ jobs:
         run: npm run db:migrate
         env:
           MIGRATION_DATABASE_URL: postgres://postgres@localhost:5432/agendai
+
+  deploy:
+    # Skipped, not failed, until the owner sets the repository variables. Pull requests never reach it.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    needs: [secrets, gate, integration, migrations]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    # One deploy at a time, and a running one is never cut in the middle of its migrations.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: agendai-deploy@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: infra/gcp/deploy.sh
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_REGION: ${{ vars.GCP_REGION }}
+          APP_RELEASE: ${{ github.sha }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          SENTRY_ENABLED: ${{ vars.SENTRY_ENABLED }}
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
