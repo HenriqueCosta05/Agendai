@@ -56,6 +56,15 @@ export const envSchema = z.object({
     .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')
     .optional()
     .describe('Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported.'),
+  SENTRY_DSN: z
+    .string()
+    .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')
+    .optional()
+    .describe('Sentry project DSN. Without it no error is reported.'),
+  APP_RELEASE: z
+    .string()
+    .default('dev')
+    .describe('Version of the running code, such as the commit. Sentry and traces carry it.'),
   WORKER_ENABLED: z
     .enum(['true', 'false'])
     .default('true')

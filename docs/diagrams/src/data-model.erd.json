@@ -232,6 +232,10 @@
           "type": "text"
         },
         {
+          "name": "trace_parent",
+          "type": "text"
+        },
+        {
           "name": "created_at",
           "type": "timestamptz"
         }

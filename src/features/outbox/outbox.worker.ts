@@ -47,7 +47,7 @@ export class OutboxWorker implements OnApplicationBootstrap, BeforeApplicationSh
     const boss = await this.queue();
     await this.relay.dispatchDue(boss);
     const delivered = await this.drain({ boss, outOfTime }, OUTBOX_QUEUE, (job) => this.consumer.consume(job));
-    const given = await this.drain({ boss, outOfTime }, DEAD_QUEUE, (job) => this.consumer.deadLetter(job));
+    const given = await this.drain({ boss, outOfTime }, DEAD_QUEUE, (job) => this.relay.deadLetter(job));
     return delivered + given;
   }
 

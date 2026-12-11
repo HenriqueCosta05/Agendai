@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { outboxEvents } from '../database/schema.js';
 import type { Transaction } from '../database/transaction.js';
+import { currentTraceParent } from '../tracing/trace-context.js';
 
 export interface NewEvent {
   tenantId: string;
@@ -16,7 +17,8 @@ export type OutboxEvent = typeof outboxEvents.$inferSelect;
 /** Writes events in the caller's transaction, so they exist exactly when the change they announce does. */
 export const addEvents = async (tx: Transaction, events: NewEvent[]) => {
   if (events.length > 0) {
-    await tx.insert(outboxEvents).values(events);
+    const traceParent = currentTraceParent();
+    await tx.insert(outboxEvents).values(events.map((event) => ({ ...event, traceParent })));
   }
 };
 

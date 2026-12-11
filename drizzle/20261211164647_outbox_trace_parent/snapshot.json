@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a0e677cc-7d37-454f-ad36-130a2fa7b43a",
+  "prevIds": [
+    "15cbcec5-f4ed-42c2-bdc7-091304b55b82"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "outbox_events",
+        "trace_parent"
+      ],
+      "writes": [
+        "s|col|public.outbox_events.trace_parent",
+        "n|col|public.outbox_events.trace_parent",
+        "e|col|public.outbox_events.trace_parent"
+      ],
+      "reads": [
+        "n|tbl|public.outbox_events",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbox_events",
+        "name": "trace_parent",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

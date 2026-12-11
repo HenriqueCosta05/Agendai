@@ -193,7 +193,7 @@
       "id": "src_shared_tracing",
       "label": "tracing/",
       "parent": "src_shared",
-      "sublabel": "Request id and OpenTelemetry spans"
+      "sublabel": "Request id, OpenTelemetry spans and metrics"
     }
   ]
 }

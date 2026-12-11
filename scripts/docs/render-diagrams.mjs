@@ -54,7 +54,7 @@ const MODULE_NOTES = new Map([
   ['src/shared/idempotency', 'Idempotency-Key store, guard and decorator'],
   ['src/shared/openapi', 'API description at /docs'],
   ['src/shared/time', 'Time zones, clock and booking window'],
-  ['src/shared/tracing', 'Request id and OpenTelemetry spans'],
+  ['src/shared/tracing', 'Request id, OpenTelemetry spans and metrics'],
   ['src/shared/observe', 'NestJS Observe module and instrument'],
 ]);
 

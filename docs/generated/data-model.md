@@ -91,6 +91,7 @@ The schema has 15 tables. Keys: `PK` is the primary key, `FK` a foreign key and 
 | `claimed_until` | timestamp with time zone | Yes | None | No |
 | `processed_at` | timestamp with time zone | Yes | None | No |
 | `last_error` | text | Yes | None | No |
+| `trace_parent` | text | Yes | None | No |
 | `created_at` | timestamp with time zone | No | None | Yes |
 
 **Foreign keys:** `tenant_id` references `tenants.id` (on delete cascade)

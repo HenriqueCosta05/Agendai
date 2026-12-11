@@ -1,0 +1,30 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  # 2 errors a minute among 100 requests a minute: 2%, which must fire.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{job="agendai-api", http_response_status_code="200"}'
+        values: '0+98x10'
+      - series: 'http_server_request_duration_seconds_count{job="agendai-api", http_response_status_code="500"}'
+        values: '0+2x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: AgendaiServerErrorsAboveOnePercent
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: More than 1% of requests answered 5xx in the last 5 minutes
+  # 5 errors among 1000 requests a minute: 0.5%, which must stay quiet.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{job="agendai-api", http_response_status_code="200"}'
+        values: '0+995x10'
+      - series: 'http_server_request_duration_seconds_count{job="agendai-api", http_response_status_code="503"}'
+        values: '0+5x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: AgendaiServerErrorsAboveOnePercent
+        exp_alerts: []

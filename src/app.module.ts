@@ -21,6 +21,7 @@ import { UnitsModule } from './features/units/units.module.js';
 import { UsersModule } from './features/users/users.module.js';
 import { validateEnv, type Env } from './shared/config/env.schema.js';
 import { ProblemDetailsFilter } from './shared/errors/problem-details.filter.js';
+import { ErrorReporterModule } from './shared/errors/error-reporter.js';
 import { IdempotencyStoreModule } from './shared/idempotency/idempotency-store.module.js';
 import { ObserveModule } from './shared/observe/observe.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
@@ -57,6 +58,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
     TenantRateLimitModule,
     TimeModule,
     TracingModule,
+    ErrorReporterModule,
     IdempotencyStoreModule,
     OutboxHandlersModule,
     NotificationsModule,

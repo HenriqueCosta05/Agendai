@@ -7,6 +7,7 @@ import type { Transaction } from '../../shared/database/transaction.js';
 import { REMINDER } from '../../shared/outbox/reminders.js';
 import { OFFERED } from '../../shared/outbox/waitlist-events.js';
 import { Clock } from '../../shared/time/clock.js';
+import { withSpan } from '../../shared/tracing/span.js';
 import { NOTIFICATION_CHANNELS, type Notification, type NotificationChannel } from './notification.js';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -32,10 +33,13 @@ export class Notifier {
     return { deliver: () => this.send(notification) };
   }
 
-  private async send(notification: Notification) {
-    for (const channel of this.channels) {
-      await channel.send(notification);
-    }
+  // No recipient on the span: only the id of the event that is being delivered.
+  private send(notification: Notification) {
+    return withSpan('notification.send', { event_id: notification.id }, async () => {
+      for (const channel of this.channels) {
+        await channel.send(notification);
+      }
+    });
   }
 
   private async isTenantLimited(tx: Transaction, tenantId: string) {

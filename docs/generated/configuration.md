@@ -24,6 +24,8 @@ The API validates these variables when it starts and refuses to boot when a requ
 | `TRUST_PROXY_HOPS` | No | `0` | integer | Reverse proxies in front of the API. Without it, clients behind a proxy share one rate limit. |
 | `API_DOCS` | No | None | `true`, `false` | Serves /docs and /docs-json. Unset, they are served outside production only. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No | None | string | Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported. |
+| `SENTRY_DSN` | No | None | string | Sentry project DSN. Without it no error is reported. |
+| `APP_RELEASE` | No | `dev` | string | Version of the running code, such as the commit. Sentry and traces carry it. |
 | `WORKER_ENABLED` | No | `true` | `true`, `false` | Runs the outbox worker inside this process. It delivers reminders and expires waitlist offers. |
 | `DRAIN_AUDIENCE` | No | None | string | Audience of the scheduler token for POST /internal/outbox/drain: the URL it calls. Unset, no route. |
 | `DRAIN_SERVICE_ACCOUNT` | No | None | string | E-mail of the only service account that may call the drain route. |

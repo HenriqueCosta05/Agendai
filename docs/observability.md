@@ -18,9 +18,19 @@ The Docker Compose file does not pass the keys to the `api` container. See [Oper
 
 The API records spans of its own: `availability.calculate`, `booking.create`, `booking.reschedule`, `booking.cancel`, `booking.attendance`, `class.take_seat` and `outbox.process`. Each carries `tenant_id` and `request_id`, which is `none` for the worker. `outbox.process` also carries `event_id`, `outbox.pending`, `outbox.failed` and, when it delivers, `outbox.latency_ms`. A refused booking ends its span with an error status, and the API logs a `booking_conflict` line with the same `request_id` and `tenant_id`.
 
-Spans are exported over OTLP/HTTP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for example to `http://localhost:4318`. Without it nothing is sent. The service name is not set yet, so a collector shows `unknown_service`.
+Every request also gets a server span, such as `POST /bookings`, with the method, route template, status, `request_id` and `tenant_id`. `/health`, `/ready` and `/metrics` get none. An outbox event stores the `traceparent` of the request that wrote it, so `outbox.process` and `notification.send` appear in that request's trace, even a day later.
+
+Spans, and the histogram `http.server.request.duration`, are exported over OTLP/HTTP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for example to `http://localhost:4318`. Without it nothing is sent. The exporters read `OTEL_EXPORTER_OTLP_HEADERS` for the collector's credentials. The service name is `agendai-api`, and the version is `APP_RELEASE`.
 
 The request id comes from the `x-request-id` header when it is well formed, and is generated otherwise. Every response returns it.
+
+## Errors in Sentry
+
+With `SENTRY_DSN` set, the API reports every 5xx and every dead-lettered event to Sentry, tagged with `APP_RELEASE`. The Sentry SDK runs with no integrations, so no header, body, user or host name is collected. Before an error is logged, traced or reported, query parameters and e-mail addresses are removed from it.
+
+## Production dashboard and alert
+
+`infra/grafana/dashboard.json` draws request rate, the share of 5xx and the p50 and p95 duration. `infra/grafana/alerts.yml` fires when more than 1% of requests answer 5xx over 5 minutes. Both read the OTLP histogram under the name Grafana Cloud gives it, `http_server_request_duration_seconds`, with the label `job="agendai-api"`. Confirm that name in Grafana after the first requests arrive. Test the rule on your machine with `docker run --rm --entrypoint promtool -v "$PWD/infra/grafana:/rules:ro" -w /rules prom/prometheus:v3.7.0 test rules alerts.test.yml`.
 
 ## Prometheus metrics
 
@@ -113,4 +123,4 @@ To test the first rule, stop the API with `docker compose stop api`. The alert m
 
 ## Production notes
 
-`/metrics` is public and has no authentication. Keep it on the internal network, or block the path at the reverse proxy. Prometheus and the database bind to `127.0.0.1` in `docker-compose.yml`, so they are not reachable from other machines. See [Operations](operations.md#exposure) for the API port.
+`GET /metrics` asks for `Authorization: Bearer <METRICS_TOKEN>`. Without the variable it answers 404 in production and is open elsewhere. To look at it by hand against the Compose stack, send the token from `.env`. Prometheus and the database bind to `127.0.0.1` in `docker-compose.yml`, so they are not reachable from other machines. See [Operations](operations.md#exposure) for the API port.
