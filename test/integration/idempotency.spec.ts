@@ -1,5 +1,5 @@
 import { idempotencyStoreContract } from '@nestjs/idempotency/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bookings, idempotencyKeys } from '../../src/shared/database/schema.js';
@@ -60,8 +60,10 @@ describe('RF-05 Idempotency-Key', () => {
 
     expect(retry.body).toEqual(first.body);
     expect(retry.headers['content-type']).toContain('application/problem+json');
-    const [{ expiresAt }] = await api.db.select().from(idempotencyKeys);
-    expect((expiresAt.getTime() - Date.now()) / 3_600_000).toBeCloseTo(24, 1);
+    // Idempotency records run on the database clock, so the lifetime is measured on that clock too.
+    const hours = sql<number>`extract(epoch FROM ${idempotencyKeys.expiresAt} - now()) / 3600`.mapWith(Number);
+    const [record] = await api.db.select({ hours }).from(idempotencyKeys);
+    expect(record.hours).toBeCloseTo(24, 1);
   });
 
   it('creates one booking when the same key arrives many times at once', async () => {

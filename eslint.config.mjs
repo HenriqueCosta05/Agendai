@@ -20,6 +20,18 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  // Time rules are testable only if every reading of the present goes through Clock.
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/shared/time/clock.ts', 'src/**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'NewExpression[callee.name="Date"][arguments.length=0]', message: 'Use Clock.now().' },
+        { selector: 'CallExpression[callee.object.name="Date"][callee.property.name="now"]', message: 'Use Clock.now().' },
+      ],
+    },
+  },
   {
     files: ['scripts/**/*.mjs'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
