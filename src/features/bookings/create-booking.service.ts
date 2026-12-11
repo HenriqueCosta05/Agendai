@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { isExclusionViolation } from '../../shared/database/pg-errors.js';
+import { addEvents } from '../../shared/outbox/outbox.js';
+import { reminderEvents } from '../../shared/outbox/reminders.js';
 import { Clock } from '../../shared/time/clock.js';
 import { withSpan } from '../../shared/tracing/span.js';
 import { isOnScheduleGrid } from '../availability/schedule-grid.js';
@@ -56,9 +58,12 @@ export class CreateBookingService {
 
   private async store(request: BookingRequest, period: { start: Date; end: Date }, bufferMin: number) {
     try {
-      const id = await this.repository.transactionFor(request.professionalId, (tx) =>
-        this.repository.insert(tx, request, period, bufferMin),
-      );
+      const id = await this.repository.transactionFor(request.professionalId, async (tx) => {
+        const bookingId = await this.repository.insert(tx, request, period, bufferMin);
+        const reminded = { tenantId: request.tenantId, bookingId, startsAt: request.startsAt };
+        await addEvents(tx, reminderEvents(reminded, this.clock.now()));
+        return bookingId;
+      });
       return await this.repository.findById(request.tenantId, id);
     } catch (error) {
       // A concurrent attempt of this same request may have taken the slot.

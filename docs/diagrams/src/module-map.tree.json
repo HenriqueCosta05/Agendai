@@ -67,6 +67,16 @@
       "sublabel": "Prometheus registry, middleware and GET /metrics"
     },
     {
+      "id": "src_features_notifications",
+      "label": "notifications/",
+      "parent": "src_features"
+    },
+    {
+      "id": "src_features_outbox",
+      "label": "outbox/",
+      "parent": "src_features"
+    },
+    {
       "id": "src_features_professionals",
       "label": "professionals/",
       "parent": "src_features",
@@ -130,6 +140,11 @@
       "label": "openapi/",
       "parent": "src_shared",
       "sublabel": "API description at /docs"
+    },
+    {
+      "id": "src_shared_outbox",
+      "label": "outbox/",
+      "parent": "src_shared"
     },
     {
       "id": "src_shared_rate_limit",

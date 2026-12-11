@@ -40,8 +40,37 @@ export const envSchema = z.object({
     .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')
     .optional()
     .describe('Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported.'),
+  WORKER_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .describe('Runs the outbox worker inside this process. It delivers reminders and expires waitlist offers.'),
+  SMTP_URL: z
+    .string()
+    .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')
+    .optional()
+    .describe('SMTP server for e-mail, such as smtp://127.0.0.1:1025 (Mailpit). Required in production.'),
+  SMTP_STARTTLS: z
+    .enum(['required', 'opportunistic', 'never'])
+    .optional()
+    .describe('STARTTLS policy. Unset, it is required except for a server on localhost.'),
+  MAIL_FROM: z.string().default('Agendai <no-reply@agendai.test>').describe('Sender of every e-mail.'),
+  MAIL_LIMIT_PER_TENANT_PER_HOUR: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(200)
+    .describe('Notifications one tenant may send in an hour. Above it they wait, because sign-up is open.'),
 });
 
 export type Env = z.infer<typeof envSchema>;
 
-export const validateEnv = (config: Record<string, unknown>): Env => envSchema.parse(config);
+const needsSmtp = ({ NODE_ENV, WORKER_ENABLED, SMTP_URL }: Env) =>
+  NODE_ENV === 'production' && WORKER_ENABLED === 'true' && !SMTP_URL;
+
+export const validateEnv = (config: Record<string, unknown>): Env => {
+  const env = envSchema.parse(config);
+  if (needsSmtp(env)) {
+    throw new Error('SMTP_URL is required in production while WORKER_ENABLED is true');
+  }
+  return env;
+};

@@ -77,13 +77,18 @@ The schema has 13 tables. Keys: `PK` is the primary key, `FK` a foreign key and 
 | `payload` | jsonb | No | None | No |
 | `status` | outbox_status | No | None | Yes |
 | `attempts` | integer | No | None | Yes |
+| `aggregate_id` | uuid | No | None | No |
+| `due_at` | timestamp with time zone | No | None | No |
+| `dispatched_at` | timestamp with time zone | Yes | None | No |
+| `processed_at` | timestamp with time zone | Yes | None | No |
+| `last_error` | text | Yes | None | No |
 | `created_at` | timestamp with time zone | No | None | Yes |
 
 **Foreign keys:** `tenant_id` references `tenants.id` (on delete cascade)
 
 **Unique constraints:** None
 
-**Indexes:** `outbox_events_status_idx`
+**Indexes:** `outbox_events_status_idx`, `outbox_events_due_idx`, `outbox_events_aggregate_idx`, `outbox_events_sent_idx`
 
 **Check constraints:** None
 

@@ -9,6 +9,9 @@ import { AuthModule } from './features/auth/auth.module.js';
 import { AvailabilityModule } from './features/availability/availability.module.js';
 import { BookingsModule } from './features/bookings/bookings.module.js';
 import { MetricsModule } from './features/metrics/metrics.module.js';
+import { NotificationsModule } from './features/notifications/notifications.module.js';
+import { OutboxModule } from './features/outbox/outbox.module.js';
+import { OutboxHandlersModule } from './shared/outbox/outbox.handlers.js';
 import { ProfessionalsModule } from './features/professionals/professionals.module.js';
 import { ServicesModule } from './features/services/services.module.js';
 import { UnitsModule } from './features/units/units.module.js';
@@ -56,6 +59,9 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
     TimeModule,
     TracingModule,
     IdempotencyStoreModule,
+    OutboxHandlersModule,
+    NotificationsModule,
+    OutboxModule,
     UsersModule,
     AuthModule,
     UnitsModule,

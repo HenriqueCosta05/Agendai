@@ -172,6 +172,26 @@
           "type": "integer"
         },
         {
+          "name": "aggregate_id",
+          "type": "uuid"
+        },
+        {
+          "name": "due_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "dispatched_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "last_error",
+          "type": "text"
+        },
+        {
           "name": "created_at",
           "type": "timestamptz"
         }

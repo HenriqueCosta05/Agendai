@@ -8,6 +8,7 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'test/integration/**'],
     env: {
       NODE_ENV: 'test',
+      WORKER_ENABLED: 'false',
       JWT_SECRET: randomBytes(32).toString('base64'),
       DATABASE_URL: 'postgres://127.0.0.1:1/agendai_test',
     },

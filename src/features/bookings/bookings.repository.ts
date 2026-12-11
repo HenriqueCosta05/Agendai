@@ -11,12 +11,9 @@ import {
   type TimeSpan,
 } from '../../shared/database/ranges.js';
 import { bookings, professionals, units } from '../../shared/database/schema.js';
+import type { Executor, Transaction } from '../../shared/database/transaction.js';
 import type { User } from '../users/user.js';
 import type { BookingRecord } from './booking.view.js';
-
-export type Transaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
-
-type Executor = Pick<NodePgDatabase, 'select'>;
 
 export interface BookingRequest {
   tenantId: string;

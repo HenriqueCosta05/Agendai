@@ -1,4 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Transaction } from '../../shared/database/transaction.js';
+import { addEvents, cancelEvents } from '../../shared/outbox/outbox.js';
+import { reminderEvents } from '../../shared/outbox/reminders.js';
 import { Clock } from '../../shared/time/clock.js';
 import { withSpan } from '../../shared/tracing/span.js';
 import { isOnScheduleGrid } from '../availability/schedule-grid.js';
@@ -6,7 +9,7 @@ import type { User } from '../users/user.js';
 import { asConflict } from './booking-conflict.js';
 import { assertReschedulable, assertWithinWindow, outsideSchedule, serviceMinutes } from './booking.rules.js';
 import { toBookingView, type BookingRecord, type BookingView } from './booking.view.js';
-import { BookingsRepository, type Transaction } from './bookings.repository.js';
+import { BookingsRepository } from './bookings.repository.js';
 
 interface Move {
   tenantId: string;
@@ -43,10 +46,17 @@ export class RescheduleBookingService {
         const length = current.blockedUntil.getTime() - current.startsAt.getTime();
         const period = { start: startsAt, end: new Date(startsAt.getTime() + length) };
         await this.repository.move(tx, tenantId, id, period);
+        await this.remindAgain(tx, { tenantId, bookingId: id, startsAt });
       });
     } catch (error) {
       asConflict(error, { tenantId, professionalId, startsAt });
     }
+  }
+
+  // The reminders of the old time are cancelled before the new ones are written.
+  private async remindAgain(tx: Transaction, reminded: { tenantId: string; bookingId: string; startsAt: Date }) {
+    await cancelEvents(tx, reminded.tenantId, reminded.bookingId);
+    await addEvents(tx, reminderEvents(reminded, this.clock.now()));
   }
 
   private async validate(tx: Transaction, { tenantId, booking, startsAt, role }: Move) {

@@ -39,11 +39,21 @@ services:
       AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-20}
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
       API_DOCS: ${API_DOCS:-false}
+      # Fixed on purpose: this stack never sends mail outside the machine. Read it at http://127.0.0.1:8025.
+      SMTP_URL: smtp://mailpit:1025
+      SMTP_STARTTLS: never
+      MAIL_LIMIT_PER_TENANT_PER_HOUR: ${MAIL_LIMIT_PER_TENANT_PER_HOUR:-200}
     ports:
       - '3000:3000'
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  mailpit:
+    image: axllent/mailpit:v1.27.11
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
 
   prometheus:
     image: prom/prometheus:v3.7.0

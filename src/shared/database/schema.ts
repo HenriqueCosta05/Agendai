@@ -25,7 +25,8 @@ export const tstzrange = customType<{ data: string; driverData: string }>({
 
 export const userRole = pgEnum('user_role', ['admin', 'professional', 'client']);
 export const bookingStatus = pgEnum('booking_status', ['pending', 'confirmed', 'cancelled', 'completed', 'no_show']);
-export const outboxStatus = pgEnum('outbox_status', ['pending', 'processed', 'failed']);
+// processed: delivered. cancelled: superseded or no longer wanted, never delivered. failed: dead-lettered.
+export const outboxStatus = pgEnum('outbox_status', ['pending', 'processed', 'failed', 'cancelled']);
 
 export const tenants = pgTable('tenants', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -234,9 +235,23 @@ export const outboxEvents = pgTable(
     payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
     status: outboxStatus('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
+    /** The booking or waitlist entry the event is about, to cancel what it supersedes. */
+    aggregateId: uuid('aggregate_id').notNull(),
+    /** When the event may be delivered, on the application clock. */
+    dueAt: at('due_at').notNull(),
+    dispatchedAt: at('dispatched_at'),
+    processedAt: at('processed_at'),
+    lastError: text('last_error'),
     createdAt: at('created_at').notNull().defaultNow(),
   },
-  (table) => [index('outbox_events_status_idx').on(table.status, table.createdAt)],
+  (table) => [
+    index('outbox_events_status_idx').on(table.status, table.createdAt),
+    index('outbox_events_due_idx')
+      .on(table.dueAt)
+      .where(sql`${table.status} = 'pending' AND ${table.dispatchedAt} IS NULL`),
+    index('outbox_events_aggregate_idx').on(table.tenantId, table.aggregateId),
+    index('outbox_events_sent_idx').on(table.tenantId, table.processedAt),
+  ],
 );
 
 export const refreshTokens = pgTable(
