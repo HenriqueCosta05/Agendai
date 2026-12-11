@@ -91,6 +91,12 @@
       "sublabel": "E-mail and mock WhatsApp channels, reminder and offer handlers"
     },
     {
+      "id": "src_features_occupancy",
+      "label": "occupancy/",
+      "parent": "src_features",
+      "sublabel": "Occupancy and absence rate per unit"
+    },
+    {
       "id": "src_features_outbox",
       "label": "outbox/",
       "parent": "src_features",

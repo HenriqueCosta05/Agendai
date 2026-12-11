@@ -46,6 +46,7 @@ const MODULE_NOTES = new Map([
   ['src/features/metrics', 'Prometheus registry, middleware and GET /metrics'],
   ['src/features/health', 'GET /health and GET /ready'],
   ['src/features/payments', 'The signed webhook of the simulated payment provider'],
+  ['src/features/occupancy', 'Occupancy and absence rate per unit'],
   ['src/shared', 'Code used by several features'],
   ['src/shared/config', 'Environment schema validated with Zod'],
   ['src/shared/database', 'Drizzle schema, ranges and PostgreSQL error helpers'],

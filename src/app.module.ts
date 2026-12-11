@@ -10,6 +10,7 @@ import { BookingsModule } from './features/bookings/bookings.module.js';
 import { ClassesModule } from './features/classes/classes.module.js';
 import { HealthModule } from './features/health/health.module.js';
 import { PaymentsModule } from './features/payments/payments.module.js';
+import { OccupancyModule } from './features/occupancy/occupancy.module.js';
 import { MetricsModule } from './features/metrics/metrics.module.js';
 import { NotificationsModule } from './features/notifications/notifications.module.js';
 import { OutboxModule } from './features/outbox/outbox.module.js';
@@ -71,6 +72,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
     MetricsModule,
     HealthModule,
     PaymentsModule,
+    OccupancyModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },

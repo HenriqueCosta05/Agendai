@@ -30,6 +30,7 @@ The access column names who may call the endpoint. `public` needs no token. `any
 | GET | `/me` | any signed-in user | 200 | None | `me.controller.me` |
 | POST | `/members` | admin | 201 | `createMemberSchema` | `members.controller.create` |
 | GET | `/metrics` | public | 200 | None | `metrics.controller.scrape` |
+| GET | `/metrics/occupancy` | admin | 200 | None | `occupancy.controller.report` |
 | GET | `/professionals` | any signed-in user | 200 | None | `professionals.controller.list` |
 | POST | `/professionals` | admin | 201 | `createProfessionalSchema` | `professionals.controller.create` |
 | DELETE | `/professionals/:id` | admin | 204 | None | `professionals.controller.remove` |
