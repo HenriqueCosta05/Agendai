@@ -9,7 +9,9 @@ import { openScope } from './db-scope.js';
 import { assertRestrictedRole } from './role-check.js';
 import { ScopedPool } from './scoped-pool.js';
 
-const database = (connectionString: string) => drizzle({ client: new ScopedPool({ connectionString }) });
+// Without a timeout, a request waits for a connection for as long as the network stays silent.
+const database = (connectionString: string) =>
+  drizzle({ client: new ScopedPool({ connectionString, connectionTimeoutMillis: 10_000 }) });
 
 type Pooled = NodePgDatabase & { $client: ScopedPool };
 

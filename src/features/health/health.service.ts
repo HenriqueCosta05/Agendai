@@ -22,6 +22,8 @@ export class HealthService {
     try {
       await within(this.ping(), READY_TIMEOUT_MS);
     } catch {
+      // A hung query must not be what every later caller waits for, after the database is back.
+      this.checking = undefined;
       throw problem(503, 'DATABASE_UNAVAILABLE', 'The database does not answer');
     }
   }
