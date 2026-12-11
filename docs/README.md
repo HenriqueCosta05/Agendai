@@ -23,6 +23,7 @@ Agendai is a multi-tenant scheduling API for clinics. Each clinic is a tenant, a
 | [ADR 0002](adr/0002-pg-boss-over-redis.md) | Learn why jobs run on pg-boss instead of Redis. |
 | [ADR 0003](adr/0003-transactional-outbox.md) | Learn how events are delivered and which duplicate can happen. |
 | [ADR 0004](adr/0004-row-level-security.md) | Learn how row level security isolates tenants and which roles connect. |
+| [Runbook](runbook.md) | Deploy to Cloud Run, roll back and rotate secrets (in Portuguese). |
 | [Operations](operations.md) | Run the Docker Compose stack, apply migrations and configure the environment. |
 | [Observability](observability.md) | Read the Prometheus metrics and connect the NestJS Observe telemetry. |
 | [Monitoring queries](monitoring.md) | Query request traffic, errors, latency and Node.js processing in Prometheus. |

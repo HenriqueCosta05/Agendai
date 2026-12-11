@@ -2,7 +2,7 @@
 
 Multi-tenant scheduling API for clinics. Built with NestJS 12, PostgreSQL and Docker Compose, with Prometheus metrics.
 
-Each clinic is a tenant. Every row carries a `tenant_id`, and every query is scoped to the tenant in the caller's access token.
+Each clinic is a tenant. Every row carries a `tenant_id`, every query is scoped to the tenant in the caller's access token, and PostgreSQL row level security enforces the same boundary.
 
 ## Status
 
@@ -14,17 +14,25 @@ Implemented:
 - Cancellation with a 12 hour policy, attendance, and a 7 day block after 3 absences
 - Group classes with capacity enforced by the database, and a waitlist with 30 minute offers
 - E-mail reminders 24 and 2 hours before, through a transactional outbox and pg-boss (WhatsApp is a mock)
-- OpenAPI at `/docs` (in production with `API_DOCS=true`), problem+json errors, rate limit and OpenTelemetry spans
-- Prometheus metrics at `GET /metrics`
-- Full data model, including bookings, class sessions, waitlist and outbox tables
+- OpenAPI at `/docs` (in production with `API_DOCS=true`), problem+json errors, rate limits per IP and per tenant
+- Row level security with separate database roles for the API and the worker
+- Occupancy and absence rate per unit, and a signed webhook for a simulated payment provider
+- Health and readiness checks, traces and metrics over OTLP, Sentry, and Prometheus metrics at `GET /metrics`
 
-Not implemented yet: schedule and time-off management, deployment, and the WhatsApp and Google Calendar integrations (see [docs/architecture.md](docs/architecture.md)).
+Prepared but not deployed: Cloud Run, Secret Manager, Cloud Scheduler, Grafana, Sentry and the budget alert. There is no public URL yet. The [runbook](docs/runbook.md) has the steps.
+
+Not implemented yet: schedule and time-off management, and the WhatsApp and Google Calendar integrations (see [docs/architecture.md](docs/architecture.md)).
+
+## Budget alert
+
+The project is meant to cost at most US$ 10 a month. `infra/gcp/budget.sh` creates a budget on the Google Cloud billing account with e-mail alerts at 50%, 90% and 100% of US$ 10. It has not been run yet. A budget alert only warns: it does not stop spending. The Cloud Run service is capped at one instance by `infra/gcp/deploy.sh`.
 
 ## Quick start (Docker Compose)
 
 ```bash
 cp .env.example .env
-# set JWT_SECRET (openssl rand -base64 32) and change the database password in all three places
+# set JWT_SECRET (openssl rand -base64 32), METRICS_TOKEN (openssl rand -hex 32)
+# and change the three database passwords wherever they appear
 docker compose up --build
 ```
 
@@ -72,7 +80,8 @@ The code is organised by feature. See [docs/architecture.md](docs/architecture.m
 ```text
 src/
   features/   auth, users, units, services, professionals, availability, bookings,
-              classes, absences, notifications, outbox, metrics
+              classes, absences, notifications, outbox, metrics, occupancy, payments, health
+infra/        Cloud Run scripts, Grafana dashboard and alert, k6 deploy smoke test
   shared/     config, database, errors, idempotency, openapi, outbox, observe, time and tracing
 ```
 
@@ -85,6 +94,7 @@ The full index is in [docs/README.md](docs/README.md). The main pages are:
 - [Authentication](docs/authentication.md): sign-in, access and refresh tokens
 - [API](docs/api.md): conventions, errors and the first requests to try
 - [Operations](docs/operations.md): Docker Compose, migrations and production settings
+- [Runbook](docs/runbook.md): deploy, rollback and secret rotation (in Portuguese)
 - [Observability](docs/observability.md): Prometheus metrics and NestJS Observe
 - [Development](docs/development.md): setup, the gate and regenerating the docs
 

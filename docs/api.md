@@ -211,4 +211,42 @@ A booking is reminded by e-mail 24 hours and 2 hours before it starts. A resched
 
 ## Metrics
 
-`GET /metrics` is public and returns the Prometheus text format. See [Observability](observability.md) for what it reports, and for why it should stay on an internal network.
+`GET /metrics` returns the Prometheus text format to a caller with `METRICS_TOKEN`. See [Observability](observability.md) for what it reports.
+
+## Occupancy report
+
+`GET /metrics/occupancy?from=2027-04-05&to=2027-04-30` is for admins. `unitId` limits it to one unit, and the range covers at most 31 local dates. Each unit comes with:
+
+- `availableMinutes`: the weekly schedule of its professionals, minus time off.
+- `occupiedMinutes`: individual bookings that are confirmed, completed or no-show, and classes, counted inside the available time only.
+- `occupancyRate`: occupied divided by available.
+- `noShowRate`: `no_show` and `late_cancel` divided by those two plus `completed`. A booking whose attendance nobody recorded is left out.
+
+A professional who changed units takes their past bookings along.
+
+## Payment webhook
+
+The payment provider is simulated. It calls `POST /webhooks/payments` with a JSON body and two headers:
+
+| Header | Value |
+| --- | --- |
+| `X-Webhook-Timestamp` | Unix time in seconds, at most 5 minutes from the API's clock. |
+| `X-Webhook-Signature` | `sha256=` and the hex HMAC-SHA256 of `<timestamp>.<body>`, with `WEBHOOK_HMAC_SECRET`. |
+
+```bash
+body='{"id":"evt_1","type":"payment.succeeded","tenantId":"<tenant>","bookingId":"<booking>","amountCents":15000}'
+ts=$(date +%s)
+sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac "$WEBHOOK_HMAC_SECRET" -r | cut -d' ' -f1)
+curl -X POST http://localhost:3000/webhooks/payments -H 'Content-Type: application/json' \
+  -H "X-Webhook-Timestamp: $ts" -H "X-Webhook-Signature: sha256=$sig" --data "$body"
+```
+
+`type` is `payment.succeeded` or `payment.failed`, and sets the booking's `paymentStatus` to `paid` or `failed`. A paid booking stays paid. Nothing else about the booking changes. The same `id` a second time answers `{"duplicate": true}`. A wrong signature or a stale timestamp answers 401.
+
+## Health
+
+`GET /health` answers 200 while the process runs. `GET /ready` answers 200 while the database answers, and `503 DATABASE_UNAVAILABLE` otherwise.
+
+## Rate limits
+
+Two limits apply, both with `429` and `Retry-After`: per IP and route (`RATE_LIMIT_PER_MINUTE`, and `AUTH_RATE_LIMIT_PER_MINUTE` under `/auth`), and per tenant for authenticated requests (`TENANT_RATE_LIMIT_PER_MINUTE`).

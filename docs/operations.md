@@ -87,6 +87,12 @@ Failed events keep `status = 'failed'` and `last_error`. To send one again:
 UPDATE outbox_events SET status = 'pending', dispatched_at = NULL WHERE tenant_id = '<tenant>' AND id = '<event>';
 ```
 
+Run that statement as a superuser, or set the tenant first in the same transaction with `SET LOCAL app.tenant_id = '<tenant>'`. Otherwise row level security hides the row and nothing changes.
+
+On Cloud Run the API process has no CPU between requests, so the timer is off (`WORKER_ENABLED=false`) and Cloud Scheduler calls `POST /internal/outbox/drain` every 5 minutes. The route accepts only a Google identity token of `DRAIN_SERVICE_ACCOUNT` for `DRAIN_AUDIENCE`. It takes events for up to `DRAIN_BUDGET_SECONDS`, and overlapping calls never send an event twice.
+
+Two limits protect the mail server: `MAIL_LIMIT_PER_TENANT_PER_HOUR`, and `MAIL_LIMIT_GLOBAL_PER_DAY` for all tenants together, which defaults to 100. Above either one, events wait.
+
 ## Exposure
 
 The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API. `GET /metrics` asks for `METRICS_TOKEN`, and without that variable it does not exist in production. The API description at `/docs` and `/docs-json` is off in production unless `API_DOCS=true`.
