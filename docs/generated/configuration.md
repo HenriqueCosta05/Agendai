@@ -23,7 +23,11 @@ The API validates these variables when it starts and refuses to boot when a requ
 | `API_DOCS` | No | None | `true`, `false` | Serves /docs and /docs-json. Unset, they are served outside production only. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No | None | string | Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported. |
 | `WORKER_ENABLED` | No | `true` | `true`, `false` | Runs the outbox worker inside this process. It delivers reminders and expires waitlist offers. |
+| `DRAIN_AUDIENCE` | No | None | string | Audience of the scheduler token for POST /internal/outbox/drain: the URL it calls. Unset, no route. |
+| `DRAIN_SERVICE_ACCOUNT` | No | None | string | E-mail of the only service account that may call the drain route. |
+| `DRAIN_BUDGET_SECONDS` | No | `120` | integer | How long one drain request keeps taking events. Keep it under the scheduler and platform timeouts. |
 | `SMTP_URL` | No | None | string | SMTP server for e-mail, such as smtp://127.0.0.1:1025 (Mailpit). Required in production. |
 | `SMTP_STARTTLS` | No | None | `required`, `opportunistic`, `never` | STARTTLS policy. Unset, it is required except for a server on localhost. |
 | `MAIL_FROM` | No | `Agendai <no-reply@agendai.test>` | string | Sender of every e-mail. |
 | `MAIL_LIMIT_PER_TENANT_PER_HOUR` | No | `200` | integer | Notifications one tenant may send in an hour. Above it they wait, because sign-up is open. |
+| `MAIL_LIMIT_GLOBAL_PER_DAY` | No | `100` | integer | Notifications of all tenants together in 24 hours. Sign-up does not verify e-mail; 0 sends none. |

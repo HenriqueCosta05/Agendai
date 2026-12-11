@@ -8,6 +8,7 @@ import { AuthModule } from './features/auth/auth.module.js';
 import { AvailabilityModule } from './features/availability/availability.module.js';
 import { BookingsModule } from './features/bookings/bookings.module.js';
 import { ClassesModule } from './features/classes/classes.module.js';
+import { HealthModule } from './features/health/health.module.js';
 import { MetricsModule } from './features/metrics/metrics.module.js';
 import { NotificationsModule } from './features/notifications/notifications.module.js';
 import { OutboxModule } from './features/outbox/outbox.module.js';
@@ -65,6 +66,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
     ServicesModule,
     ProfessionalsModule,
     MetricsModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },

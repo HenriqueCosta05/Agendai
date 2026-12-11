@@ -60,5 +60,6 @@ export const skipBackoff = (api: Api) => api.db.execute(sql`UPDATE pgboss.job SE
 
 export const abandonActiveJobs = async (api: Api) => {
   await api.db.execute(sql`UPDATE pgboss.job SET started_on = now() - interval '1 hour' WHERE state = 'active'`);
-  await api.db.execute(sql`UPDATE pgboss.queue SET monitor_on = NULL`);
+  // Both marks: a supervise() of the last minute would otherwise make the next one skip the queue.
+  await api.db.execute(sql`UPDATE pgboss.queue SET monitor_on = NULL, monitor_claim_on = NULL`);
 };

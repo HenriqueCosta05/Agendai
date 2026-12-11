@@ -49,6 +49,21 @@ export const envSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .describe('Runs the outbox worker inside this process. It delivers reminders and expires waitlist offers.'),
+  DRAIN_AUDIENCE: z
+    .string()
+    .optional()
+    .describe('Audience of the scheduler token for POST /internal/outbox/drain: the URL it calls. Unset, no route.'),
+  DRAIN_SERVICE_ACCOUNT: z
+    .string()
+    .optional()
+    .describe('E-mail of the only service account that may call the drain route.'),
+  DRAIN_BUDGET_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(240)
+    .default(120)
+    .describe('How long one drain request keeps taking events. Keep it under the scheduler and platform timeouts.'),
   SMTP_URL: z
     .string()
     .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')
@@ -65,17 +80,27 @@ export const envSchema = z.object({
     .min(1)
     .default(200)
     .describe('Notifications one tenant may send in an hour. Above it they wait, because sign-up is open.'),
+  MAIL_LIMIT_GLOBAL_PER_DAY: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(100)
+    .describe('Notifications of all tenants together in 24 hours. Sign-up does not verify e-mail; 0 sends none.'),
 });
 
 export type Env = z.infer<typeof envSchema>;
 
-const needsSmtp = ({ NODE_ENV, WORKER_ENABLED, SMTP_URL }: Env) =>
-  NODE_ENV === 'production' && WORKER_ENABLED === 'true' && !SMTP_URL;
+const sendsMail = ({ WORKER_ENABLED, DRAIN_AUDIENCE }: Env) => WORKER_ENABLED === 'true' || Boolean(DRAIN_AUDIENCE);
+
+const needsSmtp = (env: Env) => env.NODE_ENV === 'production' && sendsMail(env) && !env.SMTP_URL;
 
 export const validateEnv = (config: Record<string, unknown>): Env => {
   const env = envSchema.parse(config);
   if (needsSmtp(env)) {
-    throw new Error('SMTP_URL is required in production while WORKER_ENABLED is true');
+    throw new Error('SMTP_URL is required in production while the worker or the drain route is enabled');
+  }
+  if (Boolean(env.DRAIN_AUDIENCE) !== Boolean(env.DRAIN_SERVICE_ACCOUNT)) {
+    throw new Error('Set DRAIN_AUDIENCE and DRAIN_SERVICE_ACCOUNT together');
   }
   return env;
 };
