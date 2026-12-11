@@ -10,6 +10,7 @@ declare module 'vitest' {
     /** The login the API runs with: row level security applies to it. */
     databaseUrl: string;
     workerDatabaseUrl: string;
+    ownerDatabaseUrl: string;
     /** A superuser, for fixtures and for looking at what the application wrote. */
     adminDatabaseUrl: string;
   }
@@ -42,10 +43,12 @@ export default async function setup(project: TestProject) {
   const admin = container.getConnectionUri();
   const api = loginUrl(admin, 'api_login');
   const worker = loginUrl(admin, 'worker_login');
-  await migrateDatabase(await createOwner(admin), [
+  const owner = await createOwner(admin);
+  await migrateDatabase(owner, [
     { url: api, role: 'agendai_api' },
     { url: worker, role: 'agendai_worker' },
   ]);
+  project.provide('ownerDatabaseUrl', owner);
   project.provide('databaseUrl', api);
   project.provide('workerDatabaseUrl', worker);
   project.provide('adminDatabaseUrl', admin);
