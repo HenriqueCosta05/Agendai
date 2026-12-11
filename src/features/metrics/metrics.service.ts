@@ -7,7 +7,8 @@ export type HttpLabels = Record<(typeof HTTP_LABELS)[number], string>;
 
 @Injectable()
 export class MetricsService {
-  private readonly registry = new Registry();
+  /** Other features register their own metrics here, so one endpoint serves them all. */
+  readonly registry = new Registry();
 
   private readonly httpRequests = new Counter({
     name: 'agendai_http_requests_total',
