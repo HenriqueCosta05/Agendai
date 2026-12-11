@@ -1,10 +1,19 @@
 // Reads the facts the documentation states: database tables, environment variables and HTTP endpoints.
+import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { is } from 'drizzle-orm';
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { ROOT, listTsFiles, parse, ts } from '../lib/ts-utils.mjs';
+
+// The sources import each other as ".js", as ESM requires, while this script loads the ".ts" files directly.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const fromSource = context.parentURL?.includes('/src/') && specifier.startsWith('.') && specifier.endsWith('.js');
+    return nextResolve(fromSource ? `${specifier.slice(0, -3)}.ts` : specifier, context);
+  },
+});
 
 const SCHEMA = 'src/shared/database/schema.ts';
 const ENV = 'src/shared/config/env.schema.ts';

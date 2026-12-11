@@ -52,6 +52,12 @@
           "references": "services.id"
         },
         {
+          "name": "class_session_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "class_sessions.id"
+        },
+        {
           "name": "period",
           "type": "tstzrange"
         },
@@ -66,6 +72,14 @@
         {
           "name": "idempotency_key",
           "type": "text"
+        },
+        {
+          "name": "absence_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "absence_recorded_at",
+          "type": "timestamptz"
         },
         {
           "name": "created_at",
@@ -98,11 +112,29 @@
           "references": "services.id"
         },
         {
+          "name": "professional_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "professionals.id"
+        },
+        {
           "name": "period",
           "type": "tstzrange"
         },
         {
+          "name": "buffer_min",
+          "type": "integer"
+        },
+        {
           "name": "capacity",
+          "type": "integer"
+        },
+        {
+          "name": "seats_taken",
+          "type": "integer"
+        },
+        {
+          "name": "seats_held",
           "type": "integer"
         }
       ]
@@ -172,8 +204,60 @@
           "type": "integer"
         },
         {
+          "name": "aggregate_id",
+          "type": "uuid"
+        },
+        {
+          "name": "due_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "dispatched_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "claimed_until",
+          "type": "timestamptz"
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "last_error",
+          "type": "text"
+        },
+        {
           "name": "created_at",
           "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "professional_occupancy",
+      "label": "professional_occupancy",
+      "tag": "bookings",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "tenants.id"
+        },
+        {
+          "name": "professional_id",
+          "type": "uuid"
+        },
+        {
+          "name": "period",
+          "type": "tstzrange"
         }
       ]
     },
@@ -496,6 +580,10 @@
           "type": "integer"
         },
         {
+          "name": "status",
+          "type": "waitlist_status"
+        },
+        {
           "name": "offered_at",
           "type": "timestamptz"
         },
@@ -535,6 +623,15 @@
       "fromOptional": true
     },
     {
+      "id": "bookings_class_session_id",
+      "from": "bookings",
+      "to": "class_sessions",
+      "label": "class_session_id",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
       "id": "class_sessions_service_id",
       "from": "class_sessions",
       "to": "services",
@@ -542,6 +639,15 @@
       "fromCardinality": "many",
       "toCardinality": "one",
       "fromOptional": false
+    },
+    {
+      "id": "class_sessions_professional_id",
+      "from": "class_sessions",
+      "to": "professionals",
+      "label": "professional_id",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
     },
     {
       "id": "professionals_user_id",

@@ -1,12 +1,9 @@
 import { and, eq, inArray } from 'drizzle-orm';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { activeBookingStatuses, overlapping, periodEnd, periodStart, type TimeSpan } from '../../shared/database/ranges.js';
-import { bookings, professionals, schedules, services, timeOff } from '../../shared/database/schema.js';
+import { overlapping, periodEnd, periodStart, type TimeSpan } from '../../shared/database/ranges.js';
+import { professionalOccupancy, professionals, schedules, services, timeOff } from '../../shared/database/schema.js';
+import type { Executor } from '../../shared/database/transaction.js';
 import { addDays, zonedToInstant } from '../../shared/time/calendar.js';
 import type { BusyPeriod, WeeklyWindow } from './availability.calculator.js';
-
-/** The database or a transaction. A caller inside a transaction must pass it, or the pool can deadlock. */
-export type Executor = Pick<NodePgDatabase, 'select'>;
 
 export interface Professionals {
   tenantId: string;
@@ -62,23 +59,19 @@ export const findTimeOff = (db: Executor, { tenantId, ids }: Professionals, span
     .from(timeOff)
     .where(and(eq(timeOff.tenantId, tenantId), inArray(timeOff.professionalId, ids), overlapping(timeOff.period, span)));
 
-export const findActiveBookings = (
-  db: Executor,
-  { tenantId, ids }: Professionals,
-  span: TimeSpan,
-): Promise<BusyPeriod[]> =>
+/** Active individual bookings and class sessions: the same rows the database forbids to overlap. */
+export const findOccupancy = (db: Executor, { tenantId, ids }: Professionals, span: TimeSpan): Promise<BusyPeriod[]> =>
   db
     .select({
-      professionalId: bookings.professionalId,
-      start: periodStart(bookings.period),
-      end: periodEnd(bookings.period),
+      professionalId: professionalOccupancy.professionalId,
+      start: periodStart(professionalOccupancy.period),
+      end: periodEnd(professionalOccupancy.period),
     })
-    .from(bookings)
+    .from(professionalOccupancy)
     .where(
       and(
-        eq(bookings.tenantId, tenantId),
-        inArray(bookings.professionalId, ids),
-        inArray(bookings.status, [...activeBookingStatuses]),
-        overlapping(bookings.period, span),
+        eq(professionalOccupancy.tenantId, tenantId),
+        inArray(professionalOccupancy.professionalId, ids),
+        overlapping(professionalOccupancy.period, span),
       ),
     );

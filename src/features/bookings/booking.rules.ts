@@ -1,22 +1,11 @@
 import { activeBookingStatuses } from '../../shared/database/ranges.js';
 import { problem } from '../../shared/errors/problem.js';
-import { isWithinBookingWindow, MIN_NOTICE_MS } from '../../shared/time/booking-window.js';
+import { isWithinBookingWindow } from '../../shared/time/booking-window.js';
+import { isFreeCancellation } from '../absences/absence.rules.js';
 import type { User } from '../users/user.js';
 import type { BookingRecord } from './booking.view.js';
 
-/** The client a booking is for: a client books for themself, an admin names one. */
-export const resolveClientId = (user: User, requested?: string): string => {
-  if (user.role === 'client') {
-    if (requested && requested !== user.id) {
-      throw problem(403, 'FORBIDDEN', 'A client can only book for themself');
-    }
-    return user.id;
-  }
-  if (!requested) {
-    throw problem(400, 'CLIENT_ID_REQUIRED', 'clientId is required when booking for someone else');
-  }
-  return requested;
-};
+export { resolveClientId } from '../users/booked-client.js';
 
 export const assertWithinWindow = (startsAt: Date, now: Date) => {
   if (!isWithinBookingWindow(startsAt, now)) {
@@ -38,8 +27,34 @@ export const assertReschedulable = (booking: BookingRecord, now: Date, role: Use
   if (!isActive(booking.status) || booking.startsAt <= now || !booking.serviceId) {
     throw notReschedulable('Only an upcoming, active booking can be rescheduled');
   }
-  if (role !== 'admin' && booking.startsAt.getTime() - now.getTime() < MIN_NOTICE_MS) {
-    throw notReschedulable('A client can only reschedule at least 1 hour before the start');
+  // The class sets the time of a seat.
+  if (booking.classSessionId) {
+    throw notReschedulable('A seat in a class cannot be rescheduled: cancel it and book another class');
+  }
+  // The limit of free cancellation, or a late booking could be moved far away and then cancelled free.
+  if (role !== 'admin' && !isFreeCancellation(booking.startsAt, now)) {
+    throw notReschedulable('A client can only reschedule at least 12 hours before the start');
+  }
+};
+
+export const isCancelled = (status: BookingRecord['status']) => status === 'cancelled' || status === 'late_cancel';
+
+export const assertCancellable = (booking: BookingRecord, now: Date) => {
+  if (!isActive(booking.status) || booking.startsAt <= now) {
+    throw problem(409, 'BOOKING_NOT_CANCELLABLE', 'Only an upcoming, active booking can be cancelled');
+  }
+};
+
+const notMarkable = () =>
+  problem(409, 'BOOKING_NOT_MARKABLE', 'Attendance cannot be recorded on a cancelled booking or one without a service');
+
+// From the start of the booking on. Marking again corrects the record.
+export const assertMarkable = (booking: BookingRecord, now: Date) => {
+  if (isCancelled(booking.status) || !booking.serviceId) {
+    throw notMarkable();
+  }
+  if (now < booking.startsAt) {
+    throw problem(422, 'ATTENDANCE_TOO_EARLY', 'Attendance can be recorded only after the booking starts');
   }
 };
 

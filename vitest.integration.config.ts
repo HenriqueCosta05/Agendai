@@ -12,6 +12,8 @@ export default defineConfig({
     hookTimeout: 120_000,
     env: {
       NODE_ENV: 'test',
+      // Tests run the worker by hand, one pass at a time, on the test clock.
+      WORKER_ENABLED: 'false',
       JWT_SECRET: randomBytes(32).toString('base64'),
       // High enough for the load tests; rate-limit.spec.ts lowers it to observe the refusal.
       RATE_LIMIT_PER_MINUTE: '100000',

@@ -17,7 +17,14 @@ The access column names who may call the endpoint. `public` needs no token. `any
 | GET | `/bookings` | any signed-in user | 200 | None | `bookings.controller.list` |
 | POST | `/bookings` | admin or client | 201 | `createBookingSchema` | `bookings.controller.create` |
 | GET | `/bookings/:id` | any signed-in user | 200 | None | `bookings.controller.get` |
+| PATCH | `/bookings/:id/attendance` | professional | 200 | `attendanceSchema` | `booking-outcomes.controller.markAttendance` |
+| POST | `/bookings/:id/cancel` | admin or client | 200 | None | `booking-outcomes.controller.cancel` |
 | PATCH | `/bookings/:id/reschedule` | admin or client | 200 | `rescheduleBookingSchema` | `bookings.controller.reschedule` |
+| GET | `/class-sessions` | any signed-in user | 200 | None | `class-sessions.controller.list` |
+| POST | `/class-sessions` | admin | 201 | `createClassSessionSchema` | `class-sessions.controller.create` |
+| POST | `/class-sessions/:id/bookings` | admin or client | 201 | `seatSchema` | `class-sessions.controller.book` |
+| POST | `/class-sessions/:id/waitlist` | admin or client | 201 | `seatSchema` | `class-sessions.controller.join` |
+| POST | `/class-sessions/:id/waitlist/accept` | client | 201 | None | `class-sessions.controller.accept` |
 | GET | `/me` | any signed-in user | 200 | None | `me.controller.me` |
 | POST | `/members` | admin | 201 | `createMemberSchema` | `members.controller.create` |
 | GET | `/metrics` | public | 200 | None | `metrics.controller.scrape` |

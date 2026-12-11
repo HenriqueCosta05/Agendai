@@ -43,6 +43,12 @@
       "sublabel": "Code used by several features"
     },
     {
+      "id": "src_features_absences",
+      "label": "absences/",
+      "parent": "src_features",
+      "sublabel": "The 12 hour policy and the block after three absences"
+    },
+    {
       "id": "src_features_auth",
       "label": "auth/",
       "parent": "src_features",
@@ -61,10 +67,28 @@
       "sublabel": "Create, reschedule and read bookings"
     },
     {
+      "id": "src_features_classes",
+      "label": "classes/",
+      "parent": "src_features",
+      "sublabel": "Group classes, seats and the waitlist"
+    },
+    {
       "id": "src_features_metrics",
       "label": "metrics/",
       "parent": "src_features",
       "sublabel": "Prometheus registry, middleware and GET /metrics"
+    },
+    {
+      "id": "src_features_notifications",
+      "label": "notifications/",
+      "parent": "src_features",
+      "sublabel": "E-mail and mock WhatsApp channels, reminder and offer handlers"
+    },
+    {
+      "id": "src_features_outbox",
+      "label": "outbox/",
+      "parent": "src_features",
+      "sublabel": "The pg-boss worker that delivers outbox events"
     },
     {
       "id": "src_features_professionals",
@@ -130,6 +154,11 @@
       "label": "openapi/",
       "parent": "src_shared",
       "sublabel": "API description at /docs"
+    },
+    {
+      "id": "src_shared_outbox",
+      "label": "outbox/",
+      "parent": "src_shared"
     },
     {
       "id": "src_shared_rate_limit",

@@ -10,6 +10,7 @@ const booking: BookingRecord = {
   professionalId: 'p',
   serviceId: 's',
   clientId: 'me',
+  classSessionId: null,
   status: 'confirmed',
   bufferMin: 10,
   startsAt: new Date('2027-03-29T08:00:00Z'),
@@ -39,13 +40,20 @@ describe('rescheduling rules', () => {
     expect(() => assertReschedulable(booking, booking.startsAt, 'admin')).toThrow();
   });
 
-  it('asks a client, not an admin, for 1 hour of notice', () => {
-    const exactly = new Date(booking.startsAt.getTime() - 3_600_000);
+  it('asks a client, not an admin, for 12 hours of notice, exactly 12 included', () => {
+    const exactly = new Date(booking.startsAt.getTime() - 12 * 3_600_000);
     const late = new Date(exactly.getTime() + 1);
 
     expect(() => assertReschedulable(booking, exactly, 'client')).not.toThrow();
-    expect(() => assertReschedulable(booking, late, 'client')).toThrow(/at least 1 hour/);
+    expect(() => assertReschedulable(booking, late, 'client')).toThrow(/at least 12 hours/);
     expect(() => assertReschedulable(booking, late, 'admin')).not.toThrow();
+  });
+
+  it('never moves a seat of a class nor a booking without a service, however early', () => {
+    for (const role of ['client', 'admin'] as const) {
+      expect(() => assertReschedulable({ ...booking, classSessionId: 'c' }, before, role)).toThrow(/seat in a class/);
+      expect(() => assertReschedulable({ ...booking, serviceId: null }, before, role)).toThrow();
+    }
   });
 
   it('reads the service length from the period, without the buffer', () => {

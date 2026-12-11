@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6e4ffee3-0ea8-4b84-b550-41eab752b471",
+  "prevIds": [
+    "f222e9e3-c92d-4f22-b42e-46e4b46d7e55"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "outbox_events",
+        "claimed_until"
+      ],
+      "writes": [
+        "s|col|public.outbox_events.claimed_until",
+        "n|col|public.outbox_events.claimed_until",
+        "e|col|public.outbox_events.claimed_until"
+      ],
+      "reads": [
+        "n|tbl|public.outbox_events",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbox_events",
+        "name": "claimed_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

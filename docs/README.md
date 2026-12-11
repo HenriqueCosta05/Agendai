@@ -14,8 +14,12 @@ Agendai is a multi-tenant scheduling API for clinics. Each clinic is a tenant, a
 | [Data model](data-model.md) | Learn what each table holds and which rules the database enforces. |
 | [Authentication](authentication.md) | Sign in, rotate refresh tokens and follow how a request is authorized. |
 | [Sprint 2 requirements](sprint-2-requirements.md) | Check what Sprint 2 had to deliver and how each item is accepted. |
+| [Sprint 3 requirements](sprint-3-requirements.md) | Check what Sprint 3 has to deliver and how each item is accepted. |
+| [Sprint 3 plan](sprint-3-plan.md) | Read the decisions taken where the requirements are silent (in Portuguese). |
 | [API](api.md) | Call the endpoints with examples, and read the error responses. |
 | [ADR 0001](adr/0001-exclusion-constraint.md) | Learn why an exclusion constraint prevents double bookings. |
+| [ADR 0002](adr/0002-pg-boss-over-redis.md) | Learn why jobs run on pg-boss instead of Redis. |
+| [ADR 0003](adr/0003-transactional-outbox.md) | Learn how events are delivered and which duplicate can happen. |
 | [Operations](operations.md) | Run the Docker Compose stack, apply migrations and configure the environment. |
 | [Observability](observability.md) | Read the Prometheus metrics and connect the NestJS Observe telemetry. |
 | [Monitoring queries](monitoring.md) | Query request traffic, errors, latency and Node.js processing in Prometheus. |

@@ -16,7 +16,7 @@ The Docker Compose file does not pass the keys to the `api` container. See [Oper
 
 ## OpenTelemetry spans
 
-The API records three spans of its own: `availability.calculate`, `booking.create` and `booking.reschedule`. Each carries `request_id` and `tenant_id`. A refused booking ends its span with an error status, and the API logs a `booking_conflict` line with the same `request_id` and `tenant_id`.
+The API records spans of its own: `availability.calculate`, `booking.create`, `booking.reschedule`, `booking.cancel`, `booking.attendance`, `class.take_seat` and `outbox.process`. Each carries `tenant_id` and `request_id`, which is `none` for the worker. `outbox.process` also carries `event_id`, `outbox.pending`, `outbox.failed` and, when it delivers, `outbox.latency_ms`. A refused booking ends its span with an error status, and the API logs a `booking_conflict` line with the same `request_id` and `tenant_id`.
 
 Spans are exported over OTLP/HTTP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for example to `http://localhost:4318`. Without it nothing is sent. The service name is not set yet, so a collector shows `unknown_service`.
 
@@ -30,6 +30,9 @@ The API exposes Prometheus metrics at `GET /metrics`, built with `@prometheus-io
 | --- | --- | --- | --- |
 | `agendai_http_requests_total` | Counter | `method`, `route`, `status` | Requests handled. |
 | `agendai_http_request_duration_seconds` | Histogram | `method`, `route`, `status` | Request duration, with buckets from 5 ms to 5 s. |
+| `agendai_outbox_pending_events` | Gauge | `state` | Events not delivered yet: `due` now, or `scheduled` for later. |
+| `agendai_outbox_failed_events` | Gauge | None | Events given up after the last attempt. |
+| `agendai_outbox_processing_seconds` | Histogram | None | Time from when an event was due until it was delivered. |
 | `agendai_process_*` and `agendai_nodejs_*` | Various | None | Node.js defaults: CPU, memory, event loop lag, garbage collection and handles. |
 
 Some details matter when you read the numbers:
@@ -37,6 +40,7 @@ Some details matter when you read the numbers:
 - `route` is the route template, such as `/units/:id`, not the URL. The number of label values stays bounded this way. A request that matches no route is counted under `unmatched`.
 - A middleware records each request when its response finishes. Requests refused by the guards, with status `401` or `403`, are counted too.
 - A scrape of `GET /metrics` does not count itself.
+- The two outbox gauges are read from the database on each scrape and cover all tenants, so every instance reports the same values. Use `max`, not `sum`, across instances.
 - Counters start from zero when the API restarts. Use `rate()` or `increase()` in queries, not the raw value.
 
 Prometheus runs in the Compose stack, and the [run and check steps](#run-prometheus-with-the-stack) below show how to start it and confirm it scrapes the API.

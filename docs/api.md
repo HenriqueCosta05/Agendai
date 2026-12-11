@@ -31,10 +31,10 @@ Every error is an `application/problem+json` body (RFC 9457). `code` is stable, 
 | --- | --- |
 | `400`: `VALIDATION_FAILED`, `BAD_REQUEST`, `CLIENT_ID_REQUIRED`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_INVALID` | The request is malformed or incomplete. |
 | `401`: `MISSING_CREDENTIALS`, `UNAUTHORIZED` | The access token is missing, or it is expired or not accepted. |
-| `403`: `FORBIDDEN` | The role does not allow the action. |
+| `403`: `FORBIDDEN`, `CLIENT_SUSPENDED` | The role does not allow the action, or the client is blocked from booking. |
 | `404`: `NOT_FOUND` | The record does not exist, or the caller may not see it. |
-| `409`: `SLOT_TAKEN`, `BOOKING_NOT_RESCHEDULABLE`, `IDEMPOTENCY_KEY_IN_USE`, `CONFLICT` | The request clashes with the current state. |
-| `422`: `OUTSIDE_SCHEDULE`, `OUTSIDE_BOOKING_WINDOW`, `IDEMPOTENCY_MISMATCH` | The request is well formed and cannot be carried out. |
+| `409`: `SLOT_TAKEN`, `BOOKING_NOT_RESCHEDULABLE`, `BOOKING_NOT_CANCELLABLE`, `BOOKING_NOT_MARKABLE`, `CLASS_FULL`, `ALREADY_ENROLLED`, `ALREADY_IN_WAITLIST`, `NO_ACTIVE_OFFER`, `IDEMPOTENCY_KEY_IN_USE`, `CONFLICT` | The request clashes with the current state. |
+| `422`: `OUTSIDE_SCHEDULE`, `OUTSIDE_BOOKING_WINDOW`, `ATTENDANCE_TOO_EARLY`, `CLASS_NOT_FULL`, `CLASS_ALREADY_STARTED`, `OFFER_EXPIRED`, `IDEMPOTENCY_MISMATCH` | The request is well formed and cannot be carried out. |
 | `429`: `TOO_MANY_REQUESTS` | The rate limit was reached. Wait the seconds in `Retry-After`. |
 
 Every response carries `x-request-id`. Send your own (up to 128 letters, digits, `.`, `_`, `:` or `-`) to follow a request through the logs and traces. The interactive description of the API is at `/docs`, which production serves only with `API_DOCS=true`.
@@ -139,7 +139,7 @@ The rules:
 - A professional's weekly schedule gives the working windows, read in the unit's timezone.
 - Slots follow each other every `durationMin + bufferMin` minutes, starting at the beginning of each window. A 09:00 to 12:00 window with a 50 minute service and a 10 minute buffer gives 09:00, 10:00 and 11:00.
 - A slot is offered only when its service and buffer both fit inside the window.
-- A slot is blocked when it overlaps the professional's time off, or a booking that is `pending` or `confirmed`.
+- A slot is blocked when it overlaps the professional's time off, a class, or a booking that is `pending` or `confirmed`.
 - Slots of one professional never block another professional.
 - Only times from 1 hour to 60 days ahead are listed.
 - When the unit moves its clocks, a repeated local time means its first occurrence, and a skipped one moves forward by the same amount.
@@ -153,6 +153,8 @@ The rules:
 | `PATCH /bookings/:id/reschedule` | Moves an upcoming booking to another time of the same professional, for a `client` or an `admin`. |
 | `GET /bookings?from=&to=&limit=&offset=` | Lists bookings that overlap the period (instants with offset, at most 31 days), for any role. |
 | `GET /bookings/:id` | Reads one booking, for any role. |
+| `POST /bookings/:id/cancel` | Cancels an upcoming booking, for the client who holds it or an `admin`. |
+| `PATCH /bookings/:id/attendance` | Records `completed` or `no_show`, for the professional of the booking. |
 
 An admin sees every booking of the tenant, a client only their own, and a professional only their own agenda.
 
@@ -174,7 +176,38 @@ The booking rules:
 - `Idempotency-Key` is a UUID that identifies one attempt. Retrying with the same key and body returns the first outcome for 24 hours, including a `409`. Use a new key to try again.
 - The same key with another body returns `422 IDEMPOTENCY_MISMATCH`.
 - A rescheduled booking keeps its length. A past or inactive booking returns `409 BOOKING_NOT_RESCHEDULABLE`.
-- A client can reschedule only while the current start is at least 1 hour away, and receives the same code after that. An admin has no such limit, and the new time must still be inside the booking window.
+- A client can reschedule only while the current start is 12 hours or more away, the same limit as free cancellation, and receives the same code after that. An admin has no such limit, and the new time must still be inside the booking window.
+- A seat in a class cannot be rescheduled by anyone: cancel it and book another class.
+
+## Cancellation, attendance and the block
+
+- A client who cancels 12 hours or more before the start pays nothing. Later, the booking becomes `late_cancel` and counts as an absence. A cancellation by an admin never counts.
+- Cancelling a booking that is already cancelled returns it unchanged, so a retry is safe.
+- A booking that started cannot be cancelled: `409 BOOKING_NOT_CANCELLABLE`.
+- The professional of the booking records attendance from the start on. Earlier it is `422 ATTENDANCE_TOO_EARLY`, another professional receives `403`, and the record can be corrected later.
+- `late_cancel` and `no_show` are absences. Three in 30 days block the client for 7 days from the moment the third is recorded. A new booking, a class seat, joining a waitlist and accepting an offer then answer `403 CLIENT_SUSPENDED`, with `suspendedUntil`. Rescheduling still works.
+
+## Classes and waitlists
+
+A class is a session of a service whose capacity is above 1. It occupies the professional like a booking does.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /class-sessions` | Schedules a class from `professionalId`, `serviceId` and `startsAt`. Admins only. The capacity comes from the service. |
+| `GET /class-sessions?from=&to=&limit=&offset=` | Lists classes with `seatsAvailable`, for any role. |
+| `POST /class-sessions/:id/bookings` | Books a seat. Needs `Idempotency-Key`. A client books for themself, and an admin sends `clientId`. |
+| `POST /class-sessions/:id/waitlist` | Joins the waitlist of a full class and returns the `position`. |
+| `POST /class-sessions/:id/waitlist/accept` | Takes the seat offered to the caller. Needs `Idempotency-Key`. Clients only. |
+
+- A seat is a booking: it is listed, cancelled and reminded like any other, and it cannot be rescheduled.
+- When a seat opens, it is held for the first client in line for 30 minutes, or until the class starts. The client is told by e-mail. A held seat counts as taken.
+- After the offer ends, the seat goes to the next in line. Accepting late returns `422 OFFER_EXPIRED`.
+- A blocked client is passed over and keeps the place in line.
+- No endpoint cancels a whole class or leaves a waitlist yet.
+
+## Reminders
+
+A booking is reminded by e-mail 24 hours and 2 hours before it starts. A reschedule moves both, and a cancellation removes them. A reminder whose moment already passed when the booking was made is not sent. Delivery is at least once: see [ADR 0003](adr/0003-transactional-outbox.md).
 
 ## Metrics
 

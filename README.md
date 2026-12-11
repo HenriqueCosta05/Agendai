@@ -11,11 +11,14 @@ Implemented:
 - Auth with roles (`admin`, `professional`, `client`): sign-up, sign-in, refresh tokens, member creation
 - CRUDs for units, services and professionals
 - Availability, and bookings with rescheduling and idempotent creation
+- Cancellation with a 12 hour policy, attendance, and a 7 day block after 3 absences
+- Group classes with capacity enforced by the database, and a waitlist with 30 minute offers
+- E-mail reminders 24 and 2 hours before, through a transactional outbox and pg-boss (WhatsApp is a mock)
 - OpenAPI at `/docs` (in production with `API_DOCS=true`), problem+json errors, rate limit and OpenTelemetry spans
 - Prometheus metrics at `GET /metrics`
 - Full data model, including bookings, class sessions, waitlist and outbox tables
 
-Not implemented yet: schedule and time-off management, cancellation, class sessions, the waitlist and the outbox (see [docs/architecture.md](docs/architecture.md)).
+Not implemented yet: schedule and time-off management, deployment, and the WhatsApp and Google Calendar integrations (see [docs/architecture.md](docs/architecture.md)).
 
 ## Quick start (Docker Compose)
 
@@ -29,6 +32,7 @@ docker compose up --build
 | --- | --- |
 | API | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
+| Mailpit (e-mail caught locally) | http://127.0.0.1:8025 |
 | PostgreSQL | 127.0.0.1:5432 |
 
 Compose runs the migrations in a one-shot `migrate` service before the API starts.
@@ -37,7 +41,7 @@ Compose runs the migrations in a one-shot `migrate` service before the API start
 
 ```bash
 cp .env.example .env
-docker compose up -d db
+docker compose up -d db mailpit
 npm install
 npm run db:migrate
 npm run start:dev -- --env-file .env
@@ -67,8 +71,9 @@ The code is organised by feature. See [docs/architecture.md](docs/architecture.m
 
 ```text
 src/
-  features/   auth, users, units, services, professionals, availability, bookings, metrics
-  shared/     config, database, errors, idempotency, openapi, observe, time and tracing
+  features/   auth, users, units, services, professionals, availability, bookings,
+              classes, absences, notifications, outbox, metrics
+  shared/     config, database, errors, idempotency, openapi, outbox, observe, time and tracing
 ```
 
 ## Documentation

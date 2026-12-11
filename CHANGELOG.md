@@ -4,8 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Behavior change:** a client can reschedule only 12 hours or more before the current start, instead of 1 hour. Later, `PATCH /bookings/:id/reschedule` answers `409 BOOKING_NOT_RESCHEDULABLE`. Admins have no limit. This stops a late booking from being moved away and then cancelled free.
+- Availability and booking conflicts now include group classes. Booking responses carry `classSessionId`.
+- In production the API needs `SMTP_URL` while the outbox worker is enabled.
+- The database role needs to create the `pgboss` schema on the first start.
+
 ### Added
 
+- `POST /bookings/:id/cancel` and `PATCH /bookings/:id/attendance`. A late cancellation becomes `late_cancel`, and 3 absences in 30 days block the client for 7 days.
+- Group classes: `POST` and `GET /class-sessions`, seats, and a waitlist with 30 minute offers.
+- E-mail reminders 24 and 2 hours before a booking, from a transactional outbox delivered by pg-boss, with 5 attempts and a dead letter.
+- Queue metrics at `GET /metrics`, and Mailpit in Docker Compose.
+- ADRs 0002 and 0003, and the Sprint 3 requirements.
 - `POST /bookings` books a professional for a service. The `Idempotency-Key` header (UUID) is required, and the first outcome is replayed for 24 hours.
 - `PATCH /bookings/:id/reschedule` moves a booking in one transaction, keeping its length.
 - `GET /bookings` and `GET /bookings/:id`: admins see the tenant, clients their own bookings, professionals their own agenda.
@@ -43,7 +55,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Bookings record their service and a copy of its buffer. The unique key on `(tenant_id, idempotency_key)` was replaced by the `idempotency_keys` table.
 - A service used by a booking can no longer be deleted.
 - Dates and instants outside the years 1900 to 2999 are refused with 400.
-- A client can reschedule only at least 1 hour before the current start.
 - `/docs` and `/docs-json` are served in production only with `API_DOCS=true`.
 - `npm run gate` prints short output and also runs the static review.
 - Clients must adapt to the two breaking changes above: see [Moving a client to the new contract](docs/api.md#moving-a-client-to-the-new-contract).

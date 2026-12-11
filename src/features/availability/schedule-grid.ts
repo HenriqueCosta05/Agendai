@@ -1,6 +1,7 @@
+import type { Executor } from '../../shared/database/transaction.js';
 import { localDateOf } from '../../shared/time/calendar.js';
 import { calculateAvailability } from './availability.calculator.js';
-import { findTimeOff, findWindows, localSpan, type Executor } from './availability.queries.js';
+import { findTimeOff, findWindows, localSpan } from './availability.queries.js';
 
 export interface GridCandidate {
   tenantId: string;

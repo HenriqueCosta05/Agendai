@@ -15,6 +15,8 @@ export const createBookingSchema = z.object({
 
 export const rescheduleBookingSchema = z.object({ startsAt: instant });
 
+export const attendanceSchema = z.object({ status: z.enum(['completed', 'no_show']) });
+
 // Offset paging: simple, though a booking made or moved between two pages can shift an item across them.
 const limit = z.coerce.number().int().min(1).max(100).default(50);
 const offset = z.coerce.number().int().min(0).max(10_000).default(0);
@@ -29,4 +31,5 @@ export const listBookingsSchema = z
 
 export type CreateBookingDto = z.infer<typeof createBookingSchema>;
 export type RescheduleBookingDto = z.infer<typeof rescheduleBookingSchema>;
+export type AttendanceDto = z.infer<typeof attendanceSchema>;
 export type ListBookingsQuery = z.infer<typeof listBookingsSchema>;

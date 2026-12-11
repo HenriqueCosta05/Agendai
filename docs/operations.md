@@ -8,13 +8,14 @@ Use this page to run Agendai in containers, change the database schema, and set 
 
 ## Services
 
-Docker Compose defines four services. The `migrate` service and the `api` service build from the same `Dockerfile`, using different stages.
+Docker Compose defines five services. The `migrate` service and the `api` service build from the same `Dockerfile`, using different stages.
 
 | Service | Image or build | Purpose | Published port |
 | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | PostgreSQL with the `pgdata` volume. | `127.0.0.1:5432` |
 | `migrate` | `Dockerfile`, target `migrate` | Runs `drizzle-kit migrate` once, then exits. | None |
 | `api` | `Dockerfile`, target `runtime` | The NestJS API on port 3000. | `3000:3000`, all interfaces |
+| `mailpit` | `axllent/mailpit:v1.27.11` | Catches every e-mail the API sends. Read them on port 8025. | `127.0.0.1:1025`, `127.0.0.1:8025` |
 | `prometheus` | `prom/prometheus:v3.7.0` | Scrapes `api:3000/metrics` every 15 seconds and evaluates `prometheus/alerts.yml`. | `127.0.0.1:9090` |
 
 The `api` service starts only after `migrate` succeeds, and `migrate` starts only after `db` reports healthy.
@@ -56,19 +57,33 @@ Two rules keep the history safe:
 - Never edit a migration that has been applied to any database. Write a new migration instead.
 - Drizzle generates `ALTER TABLE ... ADD COLUMN ... NOT NULL` without a backfill. If the table can hold rows, edit the generated file so it adds the column as nullable, fills it, and then sets `NOT NULL`. The `tenant_id_on_child_tables` migration shows that pattern.
 
-Some constraints cannot be written in the Drizzle schema. The `booking_constraints` migration is hand-written and creates the booking exclusion constraint, and `cancel_bookings_without_service` creates the `bookings_service_required` trigger. `drizzle-kit generate` knows about neither, so keep both when you regenerate the snapshot.
+Some constraints cannot be written in the Drizzle schema. The `booking_constraints` migration is hand-written and creates the booking exclusion constraint, and `cancel_bookings_without_service` creates the `bookings_service_required` trigger. `group_class_rules` creates the occupancy constraint and the triggers that keep occupancy and seat counters. `drizzle-kit generate` knows about none of them, so keep them when you regenerate the snapshot.
+
+The migrator runs all pending migrations in one transaction. PostgreSQL refuses to use an enum value in the transaction that adds it, so no migration may name `late_cancel` or the outbox status `cancelled` in an index, a constraint or data. A trigger body compares the status as text.
 
 ## Local development with a database container
 
 Run only the database in Compose, and run the API on the host:
 
 ```bash
-docker compose up -d db
+docker compose up -d db mailpit
 npm run db:migrate
 npm run start:dev -- --env-file .env
 ```
 
 The host uses `DATABASE_URL` (pointing at `localhost`), and the containers use `DOCKER_DATABASE_URL` (pointing at the `db` service). See [Development](development.md) for the rest of the workflow.
+
+## The outbox worker
+
+The worker runs inside the API process while `WORKER_ENABLED` is `true`. Every 5 seconds it delivers due events: reminders, waitlist offers and offer expiry. pg-boss creates its `pgboss` schema on the first start, so the database role needs that right once.
+
+In production the API refuses to start without `SMTP_URL` while the worker is enabled. Compose points it at Mailpit, so the stack never mails anyone outside the machine. For a real server use `smtps://` or STARTTLS, and set `MAIL_FROM` to a sender that server accepts.
+
+Failed events keep `status = 'failed'` and `last_error`. To send one again:
+
+```sql
+UPDATE outbox_events SET status = 'pending', dispatched_at = NULL WHERE tenant_id = '<tenant>' AND id = '<event>';
+```
 
 ## Exposure
 

@@ -34,6 +34,24 @@ describe('OpenAPI', () => {
     expect(JSON.stringify(paths['/bookings'].get)).toContain('MISSING_CREDENTIALS');
   });
 
+  it.each([
+    ['/bookings/{id}/reschedule', 'patch', 'at least 12 hours before the start'],
+    ['/bookings/{id}/cancel', 'post', 'BOOKING_NOT_CANCELLABLE'],
+    ['/bookings/{id}/attendance', 'patch', 'ATTENDANCE_TOO_EARLY'],
+    ['/class-sessions', 'post', 'SLOT_TAKEN'],
+    ['/class-sessions', 'get', 'MISSING_CREDENTIALS'],
+    ['/class-sessions/{id}/bookings', 'post', 'CLASS_FULL'],
+    ['/class-sessions/{id}/waitlist', 'post', 'CLASS_NOT_FULL'],
+    ['/class-sessions/{id}/waitlist/accept', 'post', 'OFFER_EXPIRED'],
+  ] as const)('describes %s %s with its success and errors, such as %s', (path, method, code) => {
+    const operation = document().paths[path][method]!;
+
+    const statuses = Object.keys(operation.responses);
+    expect(statuses.some((status) => status.startsWith('2'))).toBe(true);
+    expect(statuses).toContain('401');
+    expect(JSON.stringify(operation)).toContain(code);
+  });
+
   it('takes the request body and query from the validation schemas', () => {
     const { paths } = document();
 
