@@ -97,6 +97,48 @@ describe('prompt secret scan: other patterns', () => {
   });
 });
 
+describe('prompt secret scan: sk- keys', () => {
+  const body = 'Fake0'.repeat(8);
+  const keys = ['', 'proj-', 'ant-api03-'].map((kind) => ['sk', `${kind}${body}`].join('-'));
+  // What may come right before a key, including escapes and encodings that end in a letter or digit.
+  const before = [
+    '',
+    'use ',
+    '"',
+    "'",
+    'x=',
+    'x:',
+    'my_',
+    'first line\n',
+    'line\\n',
+    'line\\r\\n',
+    'col\\t',
+    'q\\u0022',
+    'q\\x3d',
+    'v%3D',
+    'v%3d',
+    'v%20',
+    'v%253D',
+    '\u001b[32m',
+    '\\u001b[0;32m',
+  ];
+
+  it.each(before.flatMap((prefix) => keys.map((key) => [prefix, key])))('blocks a key after %j: %s', (prefix, key) => {
+    expect(blocked(`${prefix}${key}`)).toBe(true);
+  });
+
+  const slug = '-notification-delivery-retry-handler';
+
+  it.each(['task', 'Task', 'TASK', 'disk', 'risk', 'desk', '2sk'])('allows a long name that starts with %s-', (word) => {
+    expect(blocked(`see ${word}${slug} today`)).toBe(false);
+    expect(blocked(`/tmp/${word}${slug}.output`)).toBe(false);
+  });
+
+  it('allows such a name after an escaped newline', () => {
+    expect(blocked(`line\\ntask${slug}`)).toBe(false);
+  });
+});
+
 describe('prompt secret scan: agent adapters', () => {
   it.each(['.claude/hooks/user-prompt-gate.sh', '.opencode/hooks/prompt-secret-scan.sh'])(
     '%s blocks a card and not a UUID',

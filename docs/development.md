@@ -65,7 +65,7 @@ The agent hooks in `.agents/hooks/` run at these moments:
 | After a write | The static review of the written file. |
 | Before a commit and in CI | Every check, on every file. |
 
-The prompt scan `.agents/hooks/prompt-secret-scan.mjs` runs on every prompt, in Claude Code and in OpenCode. A 16-digit sequence counts as a card number only when it passes the Luhn check and is not part of a complete UUID. `test/prompt-secret-scan.spec.ts` covers the scan and runs with the gate.
+The prompt scan `.agents/hooks/prompt-secret-scan.mjs` runs on every prompt, in Claude Code and in OpenCode. A 16-digit sequence counts as a card number only when it passes the Luhn check and is not part of a complete UUID. An `sk-` key counts only when it does not continue a word, so a long name that starts with `task-` passes. `test/prompt-secret-scan.spec.ts` covers the scan and runs with the gate.
 
 A write is let through when one of the failing checks names that file, because it is part of the fix. Commit and CI have no such exception.
 

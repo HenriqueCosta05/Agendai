@@ -8,7 +8,8 @@ const SENSITIVE_PATTERNS = [
   /AKIA[0-9A-Z]{16}/i,
   /gh[pousr]_[A-Za-z0-9]{36,}/i,
   /github_pat_[A-Za-z0-9_]{50,}/i,
-  /sk-[A-Za-z0-9_-]{20,}/i,
+  // "sk-" must not continue a word (task-, disk-), unless what precedes it is an escape, %XX or a color code.
+  /(?:(?<![a-z0-9])|(?<=\\(?:[bfnrt]|u[0-9a-f]{4}|x[0-9a-f]{2})|%(?:25)*[0-9a-f]{2}|\[[0-9;]*m))sk-[A-Za-z0-9_-]{20,}/i,
   /xox[baprs]-[A-Za-z0-9-]{10,}/i,
   /AIza[0-9A-Za-z_-]{35}/i,
   /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/i,
