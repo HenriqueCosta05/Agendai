@@ -14,6 +14,8 @@ Agendai is a multi-tenant scheduling API for clinics. Each clinic is a tenant, a
 | [Data model](data-model.md) | Learn what each table holds and which rules the database enforces. |
 | [Authentication](authentication.md) | Sign in, rotate refresh tokens and follow how a request is authorized. |
 | [Sprint 2 requirements](sprint-2-requirements.md) | Check what Sprint 2 had to deliver and how each item is accepted. |
+| [Sprint 3 requirements](sprint-3-requirements.md) | Check what Sprint 3 has to deliver and how each item is accepted. |
+| [Sprint 3 plan](sprint-3-plan.md) | Read the decisions taken where the requirements are silent (in Portuguese). |
 | [API](api.md) | Call the endpoints with examples, and read the error responses. |
 | [ADR 0001](adr/0001-exclusion-constraint.md) | Learn why an exclusion constraint prevents double bookings. |
 | [Operations](operations.md) | Run the Docker Compose stack, apply migrations and configure the environment. |
