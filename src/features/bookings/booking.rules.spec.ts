@@ -12,6 +12,7 @@ const booking: BookingRecord = {
   clientId: 'me',
   classSessionId: null,
   status: 'confirmed',
+  paymentStatus: null,
   bufferMin: 10,
   startsAt: new Date('2027-03-29T08:00:00Z'),
   blockedUntil: new Date('2027-03-29T09:00:00Z'),

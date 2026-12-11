@@ -7,7 +7,11 @@ import { configureHttp } from './shared/http/configure-http.js';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { instrument: ObserveInstrument });
+  // The bytes as received: a webhook signature covers them, not the parsed object.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    instrument: ObserveInstrument,
+    rawBody: true,
+  });
   app.enableShutdownHooks();
   configureHttp(app);
   const config = app.get<ConfigService<Env, true>>(ConfigService);

@@ -28,6 +28,7 @@ The API validates these variables when it starts and refuses to boot when a requ
 | `DRAIN_AUDIENCE` | No | None | string | Audience of the scheduler token for POST /internal/outbox/drain: the URL it calls. Unset, no route. |
 | `DRAIN_SERVICE_ACCOUNT` | No | None | string | E-mail of the only service account that may call the drain route. |
 | `DRAIN_BUDGET_SECONDS` | No | `120` | integer | How long one drain request keeps taking events. Keep it under the scheduler and platform timeouts. |
+| `WEBHOOK_HMAC_SECRET` | No | None | string | Secret shared with the payment provider. Unset, POST /webhooks/payments answers 404. |
 | `SMTP_URL` | No | None | string | SMTP server for e-mail, such as smtp://127.0.0.1:1025 (Mailpit). Required in production. |
 | `SMTP_STARTTLS` | No | None | `required`, `opportunistic`, `never` | STARTTLS policy. Unset, it is required except for a server on localhost. |
 | `MAIL_FROM` | No | `Agendai <no-reply@agendai.test>` | string | Sender of every e-mail. |

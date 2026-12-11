@@ -75,6 +75,11 @@ export const envSchema = z.object({
     .max(240)
     .default(120)
     .describe('How long one drain request keeps taking events. Keep it under the scheduler and platform timeouts.'),
+  WEBHOOK_HMAC_SECRET: z
+    .string()
+    .refine((value) => value === '' || value.length >= 32, 'Use at least 32 characters')
+    .optional()
+    .describe('Secret shared with the payment provider. Unset, POST /webhooks/payments answers 404.'),
   SMTP_URL: z
     .string()
     .refine((value) => value === '' || URL.canParse(value), 'Expected a URL')

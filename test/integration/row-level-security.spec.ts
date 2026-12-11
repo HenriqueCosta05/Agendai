@@ -24,6 +24,7 @@ const TENANT_TABLES = [
   'bookings',
   'waitlist_entries',
   'outbox_events',
+  'payment_events',
 ];
 
 let outbox: Awaited<ReturnType<typeof startOutbox>>;

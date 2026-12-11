@@ -20,7 +20,7 @@ const createApp = async (clock: TestClock, overrides: Overrides) => {
     .overrideProvider(Clock)
     .useValue(clock);
   const moduleRef = await overrides(builder).compile();
-  return moduleRef.createNestApplication<NestExpressApplication>();
+  return moduleRef.createNestApplication<NestExpressApplication>({ rawBody: true });
 };
 
 /** The real application on the test database, with a clock that starts at `NOW` and only tests move. */

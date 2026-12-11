@@ -82,6 +82,10 @@
           "type": "timestamptz"
         },
         {
+          "name": "payment_status",
+          "type": "payment_status"
+        },
+        {
           "name": "created_at",
           "type": "timestamptz"
         }
@@ -229,6 +233,44 @@
         },
         {
           "name": "created_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "payment_events",
+      "label": "payment_events",
+      "tag": "bookings",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "event_id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "tenants.id"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "bookings.id"
+        },
+        {
+          "name": "type",
+          "type": "text"
+        },
+        {
+          "name": "amount_cents",
+          "type": "integer"
+        },
+        {
+          "name": "received_at",
           "type": "timestamptz"
         }
       ]
@@ -648,6 +690,15 @@
       "fromCardinality": "many",
       "toCardinality": "one",
       "fromOptional": true
+    },
+    {
+      "id": "payment_events_booking_id",
+      "from": "payment_events",
+      "to": "bookings",
+      "label": "booking_id",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": false
     },
     {
       "id": "professionals_user_id",
