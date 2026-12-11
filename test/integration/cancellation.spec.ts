@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { bookings } from '../../src/shared/database/schema.js';
 import type { Caller } from './support/api.js';
 import { NOW } from './support/clock.js';
@@ -101,30 +101,6 @@ describe('RF-12 cancellation and reminders', () => {
     expect(outbox.channel.to(await emailOf(outbox.api, studio.clientId))).toEqual([]);
     const events = await eventsOf(outbox.api, studio.tenantId, booking.id);
     expect(events.map((event) => event.status)).toEqual(['cancelled', 'cancelled']);
-  });
-
-  it('makes a cancellation wait for a reminder already being sent, so none leaves after it', async () => {
-    const booking = await book('2027-04-09');
-    outbox.api.clock.set(new Date(booking.startsAt.getTime() - 24 * 60 * MINUTE));
-    let release = () => {};
-    outbox.channel.hold = new Promise((resolve) => (release = resolve));
-    const attempts = outbox.channel.attempts;
-    const delivering = outbox.worker.runOnce();
-    await vi.waitFor(() => expect(outbox.channel.attempts).toBe(attempts + 1));
-
-    let answered = false;
-    const cancelling = client.post(`/bookings/${booking.id}/cancel`).then((response) => {
-      answered = true;
-      return response;
-    });
-    const blocked = sql`SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE wait_event_type = 'Lock'`;
-    await vi.waitFor(async () => expect((await outbox.api.db.execute(blocked)).rows[0].waiting).toBeGreaterThan(0));
-    expect(answered).toBe(false);
-
-    release();
-    outbox.channel.hold = undefined;
-    await delivering;
-    expect((await cancelling).status).toBe(200);
   });
 });
 

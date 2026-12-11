@@ -87,6 +87,7 @@ The schema has 14 tables. Keys: `PK` is the primary key, `FK` a foreign key and 
 | `aggregate_id` | uuid | No | None | No |
 | `due_at` | timestamp with time zone | No | None | No |
 | `dispatched_at` | timestamp with time zone | Yes | None | No |
+| `claimed_until` | timestamp with time zone | Yes | None | No |
 | `processed_at` | timestamp with time zone | Yes | None | No |
 | `last_error` | text | Yes | None | No |
 | `created_at` | timestamp with time zone | No | None | Yes |

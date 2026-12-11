@@ -21,15 +21,18 @@ export class Notifier {
     private readonly clock: Clock,
   ) {}
 
-  /** Sends through every channel, unless the tenant used up its hour: then it returns when to try again. */
-  async notify(tx: Transaction, tenantId: string, notification: Notification) {
+  /** The send through every channel, unless the tenant used up its hour: then when to try again. */
+  async prepare(tx: Transaction, tenantId: string, notification: Notification) {
     if (await this.isLimited(tx, tenantId)) {
       return { retryAt: new Date(this.clock.now().getTime() + RETRY_WHEN_LIMITED_MS) };
     }
+    return { deliver: () => this.send(notification) };
+  }
+
+  private async send(notification: Notification) {
     for (const channel of this.channels) {
       await channel.send(notification);
     }
-    return 'sent' as const;
   }
 
   private async isLimited(tx: Transaction, tenantId: string) {

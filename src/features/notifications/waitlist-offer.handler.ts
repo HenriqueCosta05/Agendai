@@ -10,7 +10,7 @@ import {
   waitlistEntries,
 } from '../../shared/database/schema.js';
 import type { Transaction } from '../../shared/database/transaction.js';
-import { OutboxHandlers, type OutboxHandler, type Outcome } from '../../shared/outbox/outbox.handlers.js';
+import { OutboxHandlers, type Delivery, type OutboxHandler, type Outcome } from '../../shared/outbox/outbox.handlers.js';
 import type { OutboxEvent } from '../../shared/outbox/outbox.js';
 import { OFFERED } from '../../shared/outbox/waitlist-events.js';
 import { Clock } from '../../shared/time/clock.js';
@@ -52,12 +52,12 @@ export class WaitlistOfferHandler implements OutboxHandler, OnModuleInit {
     this.handlers.register(OFFERED, this);
   }
 
-  async handle(tx: Transaction, event: OutboxEvent): Promise<Outcome> {
+  async handle(tx: Transaction, event: OutboxEvent): Promise<Outcome | Delivery> {
     const offer = await findOffer(tx, event);
     if (offer?.status !== 'offered' || offer.expiresAt! <= this.clock.now()) {
       return 'skipped';
     }
     const message = offerMessage(offer, offer.expiresAt!);
-    return this.notifier.notify(tx, event.tenantId, { id: event.id, recipient: { email: offer.email }, ...message });
+    return this.notifier.prepare(tx, event.tenantId, { id: event.id, recipient: { email: offer.email }, ...message });
   }
 }

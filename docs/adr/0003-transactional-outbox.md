@@ -15,15 +15,15 @@ A booking must not exist without its reminders, and a reminder must not exist fo
 The change and its events are written in one database transaction, to `outbox_events`. A relay moves due events to the queue, marking them in the same transaction that creates the job. The consumer then:
 
 1. Reads the event by `tenant_id` and id, and stops unless it is `pending`.
-2. Locks what the event is about, then the event row.
-3. Reads the current state again, and skips an event that no longer applies.
-4. Sends, and marks the event `processed` in the same transaction.
+2. In one short transaction, locks what the event is about and the event row, reads the current state again, skips an event that no longer applies, and claims it for 60 seconds (`claimed_until`).
+3. Sends, with no transaction open and no lock held.
+4. Marks the event `processed`.
 
-The payload holds ids and instants only, never names or addresses.
+Booking, cancelling and the waitlist never wait for the mail server. The payload holds ids and instants only, never names or addresses.
 
 ## Where deduplication happens
 
-The row in `outbox_events` is the record, keyed by the event id. A job delivered twice, or an event already delivered, finds no `pending` row and sends nothing.
+The row in `outbox_events` is the record, keyed by the event id. A delivered event is no longer `pending`, so a job delivered again sends nothing. While one delivery is sending, the claim stops a second one. If the sender dies, the claim runs out and the event is queued again. The claim lasts longer than a send may take (30 seconds) and less than the job's expiry (120 seconds).
 
 ## The window that remains
 
@@ -40,7 +40,14 @@ With two channels, a failure in the second channel repeats the first on retry. T
 
 ## Reminders and cancellation
 
-The reminder handler locks the booking row for share until the mail is out. A cancellation or reschedule that arrives meanwhile waits, and one that committed earlier is seen. No reminder leaves after a cancellation is confirmed. The cost: with a slow mail server, cancelling that one booking can wait up to the 30 second send timeout.
+The guarantee is about when a send starts. A reminder never starts for a booking whose cancellation or reschedule is already confirmed: the decision to send locks the booking row for share, so it sees such a change whole.
+
+The trade-off: a cancellation that arrives after the send started does not wait for it. That reminder can reach the client after the cancellation is confirmed, within the length of one send, 30 seconds at most. Its event ends as `processed`, because the mail did go out. Later reminders of the booking are cancelled.
+
+| Option | Cost | Verdict |
+| --- | --- | --- |
+| Do not wait for the send (chosen) | A reminder already leaving can arrive just after the cancellation. | Accepted: the window is one send. |
+| Hold the booking until the mail is out | A slow mail server stalls cancellations, and with them every seat and queue operation of a class, while holding pool connections. | Refused. |
 
 ## Limits on sending
 

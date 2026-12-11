@@ -19,6 +19,8 @@ export const outboxEvents = pgTable(
     /** When the event may be delivered, on the application clock. */
     dueAt: at('due_at').notNull(),
     dispatchedAt: at('dispatched_at'),
+    /** While a delivery is sending, with no lock held: no other delivery of this event starts before it. */
+    claimedUntil: at('claimed_until'),
     processedAt: at('processed_at'),
     lastError: text('last_error'),
     createdAt: at('created_at').notNull().defaultNow(),

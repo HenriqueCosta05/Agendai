@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { fromDrizzle, type PgBoss } from 'pg-boss';
 import { outboxEvents } from '../../shared/database/schema.js';
@@ -42,6 +42,7 @@ export class OutboxRelay {
           eq(outboxEvents.status, 'pending'),
           isNull(outboxEvents.dispatchedAt),
           lte(outboxEvents.dueAt, this.clock.now()),
+          or(isNull(outboxEvents.claimedUntil), lte(outboxEvents.claimedUntil, this.clock.now())),
         ),
       )
       .orderBy(outboxEvents.dueAt)
