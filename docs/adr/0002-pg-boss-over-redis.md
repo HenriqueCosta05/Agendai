@@ -34,5 +34,7 @@ pg-boss does not decide when an event is due. The `outbox_events.due_at` column 
 - Jobs and bookings share one database, so its load and its backups include the queue.
 - The database role of the API needs the right to create the `pgboss` schema on first start. A restricted role must have the schema created beforehand.
 - The worker polls every 5 seconds and handles one job at a time, up to 100 a pass. Several instances can run: events and jobs are claimed with `SKIP LOCKED`.
+- A pass takes events in turns across tenants, at most 20 from one tenant, so a backlog of one does not delay the others. Offer expiry goes first, in the selection and as job priority. The cap holds one tenant to about 4 events a second.
+- Delivery is still serial. A slow mail server slows every tenant, and more than 100 tenants with due events share a pass.
 - With no instance running, nothing is delivered. Sprint 4 covers scale-to-zero (RNF-30).
 - Replace pg-boss with BullMQ only after measuring the queue as a bottleneck.
