@@ -44,6 +44,8 @@ services:
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
       AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-20}
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+      TENANT_RATE_LIMIT_PER_MINUTE: ${TENANT_RATE_LIMIT_PER_MINUTE:-1200}
+      METRICS_TOKEN: ${METRICS_TOKEN?set METRICS_TOKEN in .env}
       API_DOCS: ${API_DOCS:-false}
       # Fixed on purpose: this stack never sends mail outside the machine. Read it at http://127.0.0.1:8025.
       SMTP_URL: smtp://mailpit:1025
@@ -69,8 +71,14 @@ services:
       - prometheus-data:/prometheus
     ports:
       - '127.0.0.1:9090:9090'
+    secrets:
+      - metrics_token
     depends_on:
       - api
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN
 
 volumes:
   pgdata:

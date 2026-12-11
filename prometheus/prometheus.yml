@@ -8,5 +8,7 @@ rule_files:
 scrape_configs:
   - job_name: agendai-api
     metrics_path: /metrics
+    authorization:
+      credentials_file: /run/secrets/metrics_token
     static_configs:
       - targets: ['api:3000']

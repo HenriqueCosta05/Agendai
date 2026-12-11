@@ -30,6 +30,17 @@ export const envSchema = z.object({
     .min(1)
     .default(20)
     .describe('The same limit for each route under /auth.'),
+  TENANT_RATE_LIMIT_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(1200)
+    .describe('Authenticated requests per minute of all users of one tenant together. Counted per instance.'),
+  METRICS_TOKEN: z
+    .string()
+    .refine((value) => value === '' || value.length >= 32, 'Use at least 32 characters')
+    .optional()
+    .describe('Bearer token for GET /metrics. Unset, the route is open outside production and absent in it.'),
   TRUST_PROXY_HOPS: z.coerce
     .number()
     .int()

@@ -22,6 +22,7 @@ import { ProblemDetailsFilter } from './shared/errors/problem-details.filter.js'
 import { IdempotencyStoreModule } from './shared/idempotency/idempotency-store.module.js';
 import { ObserveModule } from './shared/observe/observe.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
+import { TenantRateLimitModule } from './shared/rate-limit/tenant-rate-limit.module.js';
 import { TimeModule } from './shared/time/time.module.js';
 import { TracingModule } from './shared/tracing/tracing.module.js';
 
@@ -51,6 +52,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
       }),
     }),
     AuthorizationModule.forRoot(),
+    TenantRateLimitModule,
     TimeModule,
     TracingModule,
     IdempotencyStoreModule,

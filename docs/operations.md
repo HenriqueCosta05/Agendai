@@ -24,7 +24,8 @@ The `api` service starts only after `migrate` succeeds, and `migrate` starts onl
 
 ```bash
 cp .env.example .env
-# Set JWT_SECRET (openssl rand -base64 32) and replace the three database passwords wherever they appear.
+# Set JWT_SECRET (openssl rand -base64 32) and METRICS_TOKEN (openssl rand -hex 32), and replace the three
+# database passwords wherever they appear.
 docker compose up --build
 ```
 
@@ -88,11 +89,11 @@ UPDATE outbox_events SET status = 'pending', dispatched_at = NULL WHERE tenant_i
 
 ## Exposure
 
-The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API, and `GET /metrics` is public. The API description at `/docs` and `/docs-json` is off in production unless `API_DOCS=true`.
+The stack binds the database and Prometheus to `127.0.0.1`, so only the host can reach them. The API is different: `3000:3000` listens on every interface of the host. Anyone who can reach the machine can call the API. `GET /metrics` asks for `METRICS_TOKEN`, and without that variable it does not exist in production. The API description at `/docs` and `/docs-json` is off in production unless `API_DOCS=true`.
 
 For a shared machine or a server, change the API port to `127.0.0.1:3000:3000` and put a reverse proxy with TLS in front of it. Keep `/metrics` on the internal network, or block that path at the proxy. Set `TRUST_PROXY_HOPS` to the number of proxies, or every client shares one rate limit under the proxy's address. Leave it at 0 without a proxy, because a client could then forge `X-Forwarded-For`.
 
-The rate limit counts in the memory of one process. With several instances each allows the whole limit, and a restart clears the counts.
+There are two limits: one per IP and route, and one per tenant for authenticated requests. Both count in the memory of one process. With several instances each allows the whole limit, and a restart clears the counts.
 
 ## Telemetry in the container
 
