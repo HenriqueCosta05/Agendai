@@ -12,7 +12,8 @@ The API validates these variables when it starts and refuses to boot when a requ
 | --- | --- | --- | --- | --- |
 | `NODE_ENV` | No | `development` | `development`, `test`, `production` | Runtime mode: development, test or production. |
 | `PORT` | No | `3000` | integer | TCP port the HTTP server listens on. |
-| `DATABASE_URL` | Yes | None | string | PostgreSQL connection string used by the API and the migrations. |
+| `DATABASE_URL` | Yes | None | string | PostgreSQL login of the API. In production a member of agendai_api only. |
+| `WORKER_DATABASE_URL` | No | None | string | PostgreSQL login of the worker, a member of agendai_worker only. Required in production. |
 | `JWT_SECRET` | Yes | None | string | Secret that signs access tokens. Use at least 32 characters. |
 | `OBSERVE_APP_KEY` | No | None | string | NestJS Observe application key. Without it no telemetry is sent. |
 | `OBSERVE_APP_SECRET` | No | None | string | NestJS Observe application secret, paired with OBSERVE_APP_KEY. |

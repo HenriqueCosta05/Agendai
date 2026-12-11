@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { Gauge, Histogram, type Registry } from '@prometheus-io/client';
 import { inArray, sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { WORKER_DB } from '../../shared/database/connections.js';
 import { outboxEvents } from '../../shared/database/schema.js';
 import { Clock } from '../../shared/time/clock.js';
 import { MetricsService } from '../metrics/metrics.service.js';
@@ -62,7 +63,7 @@ export class OutboxMetrics {
   private readonly latency: Histogram;
 
   constructor(
-    @InjectDrizzle() private readonly db: NodePgDatabase,
+    @InjectDrizzle(WORKER_DB) private readonly db: NodePgDatabase,
     private readonly clock: Clock,
     { registry }: MetricsService,
   ) {

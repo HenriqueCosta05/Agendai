@@ -18,9 +18,14 @@ services:
   migrate:
     build:
       context: .
-      target: migrate
+      target: runtime
+    command: ['node', 'dist/migrate.js']
     environment:
+      MIGRATION_DATABASE_URL: ${DOCKER_MIGRATION_DATABASE_URL?set DOCKER_MIGRATION_DATABASE_URL in .env}
       DATABASE_URL: ${DOCKER_DATABASE_URL?set DOCKER_DATABASE_URL in .env}
+      WORKER_DATABASE_URL: ${DOCKER_WORKER_DATABASE_URL?set DOCKER_WORKER_DATABASE_URL in .env}
+      # Local only: creates the two logins from the URLs above.
+      PROVISION_DB_LOGINS: 'true'
     depends_on:
       db:
         condition: service_healthy
@@ -33,6 +38,7 @@ services:
     environment:
       PORT: '3000'
       DATABASE_URL: ${DOCKER_DATABASE_URL?set DOCKER_DATABASE_URL in .env}
+      WORKER_DATABASE_URL: ${DOCKER_WORKER_DATABASE_URL?set DOCKER_WORKER_DATABASE_URL in .env}
       JWT_SECRET: ${JWT_SECRET?set JWT_SECRET in .env}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}

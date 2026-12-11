@@ -3,8 +3,7 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { DrizzleModule } from '@nestjs/drizzle';
-import { drizzle } from 'drizzle-orm/node-postgres';
+import { DatabaseModule } from './shared/database/database.module.js';
 import { AuthModule } from './features/auth/auth.module.js';
 import { AvailabilityModule } from './features/availability/availability.module.js';
 import { BookingsModule } from './features/bookings/bookings.module.js';
@@ -36,13 +35,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
       }),
     }),
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
-    DrizzleModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        drizzle,
-        connection: config.get('DATABASE_URL', { infer: true }),
-      }),
-    }),
+    DatabaseModule,
     RateLimitModule,
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],

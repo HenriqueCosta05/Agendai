@@ -3,6 +3,8 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Span } from '@opentelemetry/api';
 import { and, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { WORKER_DB } from '../../shared/database/connections.js';
+import { runInScope } from '../../shared/database/db-scope.js';
 import { outboxEvents } from '../../shared/database/schema.js';
 import type { Transaction } from '../../shared/database/transaction.js';
 import { OutboxHandlers, type Delivery, type Outcome } from '../../shared/outbox/outbox.handlers.js';
@@ -35,13 +37,18 @@ const isDelivery = (result: Outcome | Delivery): result is Delivery =>
 @Injectable()
 export class OutboxConsumer {
   constructor(
-    @InjectDrizzle() private readonly db: NodePgDatabase,
+    @InjectDrizzle(WORKER_DB) private readonly db: NodePgDatabase,
     private readonly handlers: OutboxHandlers,
     private readonly clock: Clock,
     private readonly metrics: OutboxMetrics,
   ) {}
 
+  // The tenant is set before the first query, so a handler reads that tenant's rows and no other.
   consume(job: DeliveryJob): Promise<void> {
+    return runInScope({ tenantId: job.tenantId }, () => this.process(job));
+  }
+
+  private process(job: DeliveryJob): Promise<void> {
     const attributes = { tenant_id: job.tenantId, event_id: job.eventId };
     return withSpan('outbox.process', attributes, async (span) => {
       let claimed = false;

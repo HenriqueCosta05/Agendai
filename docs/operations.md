@@ -8,12 +8,12 @@ Use this page to run Agendai in containers, change the database schema, and set 
 
 ## Services
 
-Docker Compose defines five services. The `migrate` service and the `api` service build from the same `Dockerfile`, using different stages.
+Docker Compose defines five services. The `migrate` service and the `api` service run the same image with different commands.
 
 | Service | Image or build | Purpose | Published port |
 | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | PostgreSQL with the `pgdata` volume. | `127.0.0.1:5432` |
-| `migrate` | `Dockerfile`, target `migrate` | Runs `drizzle-kit migrate` once, then exits. | None |
+| `migrate` | `Dockerfile`, target `runtime` | Runs `node dist/migrate.js` as the schema owner, then exits. | None |
 | `api` | `Dockerfile`, target `runtime` | The NestJS API on port 3000. | `3000:3000`, all interfaces |
 | `mailpit` | `axllent/mailpit:v1.27.11` | Catches every e-mail the API sends. Read them on port 8025. | `127.0.0.1:1025`, `127.0.0.1:8025` |
 | `prometheus` | `prom/prometheus:v3.7.0` | Scrapes `api:3000/metrics` every 15 seconds and evaluates `prometheus/alerts.yml`. | `127.0.0.1:9090` |
@@ -24,11 +24,11 @@ The `api` service starts only after `migrate` succeeds, and `migrate` starts onl
 
 ```bash
 cp .env.example .env
-# Set JWT_SECRET (openssl rand -base64 32) and replace the database password in all three places.
+# Set JWT_SECRET (openssl rand -base64 32) and replace the three database passwords wherever they appear.
 docker compose up --build
 ```
 
-Compose reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DOCKER_DATABASE_URL` and `JWT_SECRET` from `.env`, and stops with an error when one of them is missing. Use `docker compose down` to stop the stack. Add `-v` to delete the database and Prometheus volumes as well.
+Compose reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, the three `DOCKER_..._DATABASE_URL` variables and `JWT_SECRET` from `.env`, and stops with an error when one of them is missing. A `.env` written before Sprint 4 needs the new database variables from `.env.example`. Use `docker compose down` to stop the stack. Add `-v` to delete the database and Prometheus volumes as well.
 
 The database password is set only when the `pgdata` volume is first created. Changing `POSTGRES_PASSWORD` or `DOCKER_DATABASE_URL` later does not change the stored password, so the `migrate` service fails with `password authentication failed`. Either restore the old password, or run `docker compose down -v` to delete the data and start again. See [Observability](observability.md#troubleshooting) for the Prometheus side.
 
@@ -38,8 +38,7 @@ The `Dockerfile` is a multi-stage build on `node:24.22.3-alpine`:
 
 - The `build` stage installs every dependency and compiles `src/` into `dist/`.
 - The `prod-deps` stage installs only production dependencies.
-- The `migrate` stage keeps the migration files and `drizzle-kit`, so it can run the migrations.
-- The `runtime` stage contains the production dependencies and `dist/`, sets `NODE_ENV=production`, and runs as the `node` user.
+- The `runtime` stage contains the production dependencies, `dist/` and the migration files, sets `NODE_ENV=production`, and runs as the `node` user.
 
 ## Migrations
 
@@ -47,8 +46,10 @@ Schema changes go through migrations, never through manual SQL on a running data
 
 ```bash
 npm run db:generate -- --name=<change>   # diff src/shared/database/schema.ts against the last snapshot
-npm run db:migrate                        # apply pending migrations to DATABASE_URL
+npm run db:migrate                        # apply pending migrations as MIGRATION_DATABASE_URL
 ```
+
+`npm run db:migrate` also installs the queue's `pgboss` schema and grants it to the worker. With `PROVISION_DB_LOGINS=true` it creates the API and worker logins from their URLs, which only local stacks use.
 
 Drizzle writes each migration to `drizzle/<timestamp>_<name>/`, with the SQL and a snapshot of the schema after it.
 
@@ -71,11 +72,11 @@ npm run db:migrate
 npm run start:dev -- --env-file .env
 ```
 
-The host uses `DATABASE_URL` (pointing at `localhost`), and the containers use `DOCKER_DATABASE_URL` (pointing at the `db` service). See [Development](development.md) for the rest of the workflow.
+The host uses the database variables that point at `localhost`, and the containers use the `DOCKER_` ones, which point at the `db` service. See [Development](development.md) for the rest of the workflow.
 
 ## The outbox worker
 
-The worker runs inside the API process while `WORKER_ENABLED` is `true`. Every 5 seconds it delivers due events: reminders, waitlist offers and offer expiry. pg-boss creates its `pgboss` schema on the first start, so the database role needs that right once.
+The worker runs inside the API process while `WORKER_ENABLED` is `true`. Every 5 seconds it delivers due events: reminders, waitlist offers and offer expiry. The migration job creates the `pgboss` schema, and the worker's role cannot change it.
 
 In production the API refuses to start without `SMTP_URL` while the worker is enabled. Compose points it at Mailpit, so the stack never mails anyone outside the machine. For a real server use `smtps://` or STARTTLS, and set `MAIL_FROM` to a sender that server accepts.
 
@@ -100,7 +101,7 @@ The `api` service passes only the variables listed in `docker-compose.yml`. It d
 ## Production checklist
 
 - `JWT_SECRET` comes from a secret store, not from a file in the repository. It must be at least 32 characters.
-- `DATABASE_URL` uses a role that can read and write the Agendai schema, and not a superuser.
+- `DATABASE_URL` and `WORKER_DATABASE_URL` are two logins, members of `agendai_api` and `agendai_worker`. Neither owns tables, is a superuser or has `BYPASSRLS`, and the API refuses to start otherwise.
 - Each environment has its own Observe key pair, set through the environment.
 - The API sits behind TLS, and `/metrics` is reachable only from the metrics scraper.
 - Migrations run before the new API version starts, as the `migrate` service does in Compose.

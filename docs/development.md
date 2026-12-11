@@ -40,7 +40,7 @@ npm run start:dev -- --env-file .env
 | `npm run docs:check` | Checks the Markdown pages against the AI-readiness and style rules. |
 | `npm run gate` | Runs lint, typecheck, tests, complexity, comments, the docs check and the static review. |
 | `npm run db:generate` | Generates a migration from the Drizzle schema. |
-| `npm run db:migrate` | Applies pending migrations to `DATABASE_URL`. |
+| `npm run db:migrate` | Builds, then applies pending migrations as `MIGRATION_DATABASE_URL`. |
 
 ## Pre-commit hook
 

@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { fromDrizzle, type PgBoss } from 'pg-boss';
+import { WORKER_DB } from '../../shared/database/connections.js';
 import { outboxEvents } from '../../shared/database/schema.js';
 import type { Transaction } from '../../shared/database/transaction.js';
 import { OFFER_EXPIRES } from '../../shared/outbox/waitlist-events.js';
@@ -38,7 +39,7 @@ const nextInTurn = (tx: Transaction, due: SQL | undefined) => {
 @Injectable()
 export class OutboxRelay {
   constructor(
-    @InjectDrizzle() private readonly db: NodePgDatabase,
+    @InjectDrizzle(WORKER_DB) private readonly db: NodePgDatabase,
     private readonly clock: Clock,
   ) {}
 

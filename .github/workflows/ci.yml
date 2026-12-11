@@ -59,4 +59,4 @@ jobs:
       - name: Apply every migration to an empty database
         run: npm run db:migrate
         env:
-          DATABASE_URL: postgres://postgres@localhost:5432/agendai
+          MIGRATION_DATABASE_URL: postgres://postgres@localhost:5432/agendai

@@ -2,10 +2,11 @@ import { Injectable, Logger, type BeforeApplicationShutdown, type OnApplicationB
 import { ConfigService } from '@nestjs/config';
 import { PgBoss } from 'pg-boss';
 import type { Env } from '../../shared/config/env.schema.js';
+import { workerDatabaseUrl } from '../../shared/database/connections.js';
 import { describeFailure } from './failure.js';
 import { OutboxConsumer } from './outbox.consumer.js';
 import { OutboxRelay } from './outbox.relay.js';
-import { DEAD_QUEUE, OUTBOX_QUEUE, OUTBOX_QUEUE_OPTIONS, type DeliveryJob } from './queues.js';
+import { DEAD_QUEUE, OUTBOX_QUEUE, type DeliveryJob } from './queues.js';
 
 const POLL_MS = 5_000;
 const MAX_JOBS_PER_PASS = 100;
@@ -62,12 +63,11 @@ export class OutboxWorker implements OnApplicationBootstrap, BeforeApplicationSh
   }
 
   private async start() {
-    const connectionString = this.config.get('DATABASE_URL', { infer: true });
-    const boss = new PgBoss({ connectionString, schedule: false, max: 2 });
+    const connectionString = workerDatabaseUrl(this.config);
+    // The migration job owns the queue's schema and queues: this role cannot create either.
+    const boss = new PgBoss({ connectionString, schedule: false, migrate: false, createSchema: false, max: 2 });
     boss.on('error', (error) => this.logger.error(describeFailure(error)));
     await boss.start();
-    await boss.createQueue(DEAD_QUEUE);
-    await boss.createQueue(OUTBOX_QUEUE, OUTBOX_QUEUE_OPTIONS);
     return boss;
   }
 
