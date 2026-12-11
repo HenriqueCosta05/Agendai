@@ -24,7 +24,14 @@ export const tstzrange = customType<{ data: string; driverData: string }>({
 });
 
 export const userRole = pgEnum('user_role', ['admin', 'professional', 'client']);
-export const bookingStatus = pgEnum('booking_status', ['pending', 'confirmed', 'cancelled', 'completed', 'no_show']);
+export const bookingStatus = pgEnum('booking_status', [
+  'pending',
+  'confirmed',
+  'cancelled',
+  'completed',
+  'no_show',
+  'late_cancel',
+]);
 // processed: delivered. cancelled: superseded or no longer wanted, never delivered. failed: dead-lettered.
 export const outboxStatus = pgEnum('outbox_status', ['pending', 'processed', 'failed', 'cancelled']);
 
@@ -162,9 +169,15 @@ export const bookings = pgTable(
     bufferMin: integer('buffer_min').notNull().default(0),
     status: bookingStatus('status').notNull().default('pending'),
     idempotencyKey: text('idempotency_key').notNull(),
+    /** Set while the booking counts as an absence: when the client was absent, and when that was recorded. */
+    absenceAt: at('absence_at'),
+    absenceRecordedAt: at('absence_recorded_at'),
     createdAt: at('created_at').notNull().defaultNow(),
   },
   (table) => [
+    index('bookings_absences_idx')
+      .on(table.tenantId, table.clientId, table.absenceAt)
+      .where(sql`${table.absenceAt} IS NOT NULL`),
     index('bookings_professional_id_idx').on(table.professionalId),
     index('bookings_client_id_idx').on(table.clientId),
     // Serves the tenant's listing by period. Without it no index of this table starts with tenant_id.

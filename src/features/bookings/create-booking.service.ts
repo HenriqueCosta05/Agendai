@@ -45,7 +45,7 @@ export class CreateBookingService {
     const { tenantId, professionalId, startsAt } = request;
     const { timeZone } = await this.lookups.professional(tenantId, professionalId);
     const service = await this.lookups.service(tenantId, request.serviceId);
-    await this.lookups.client(tenantId, request.clientId);
+    await this.lookups.bookableClient(tenantId, request.clientId);
     assertWithinWindow(startsAt, this.clock.now());
     const { durationMin, bufferMin } = service;
     const candidate = { tenantId, professionalId, timeZone, startsAt, durationMin, bufferMin };

@@ -13,16 +13,18 @@ export class RecordingChannel extends NotificationChannel {
   sent: Notification[] = [];
   attempts = 0;
   failure?: 'before-send' | 'after-send';
+  /** While set, a send does not finish: a slow mail server. */
+  hold?: Promise<void>;
 
-  send(notification: Notification) {
+  async send(notification: Notification) {
     this.attempts += 1;
+    await this.hold;
     if (this.failure !== 'before-send') {
       this.sent.push(notification);
     }
     if (this.failure) {
-      return Promise.reject(new Error(`refused ${notification.recipient.email}`));
+      throw new Error(`refused ${notification.recipient.email}`);
     }
-    return Promise.resolve();
   }
 
   to(email: string) {

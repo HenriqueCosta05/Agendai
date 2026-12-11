@@ -8,9 +8,11 @@ export interface ProblemDetails {
   code: string;
   detail?: string;
   errors?: string[];
+  /** The end of a client's block, on CLIENT_SUSPENDED. */
+  suspendedUntil?: string;
 }
 
-type ErrorBody = { code?: unknown; errorCode?: unknown; message?: unknown };
+type ErrorBody = { code?: unknown; errorCode?: unknown; message?: unknown; extensions?: Record<string, string> };
 
 // Codes this API documents under another name than the library that raises them.
 const RENAMED = new Map([['IDEMPOTENCY_KEY_REUSED', 'IDEMPOTENCY_MISMATCH']]);
@@ -43,6 +45,7 @@ const build = (status: number, body: ErrorBody): ProblemDetails => {
     status,
     code,
     ...detailsOf(body.message),
+    ...body.extensions,
   };
 };
 

@@ -68,6 +68,14 @@
           "type": "text"
         },
         {
+          "name": "absence_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "absence_recorded_at",
+          "type": "timestamptz"
+        },
+        {
           "name": "created_at",
           "type": "timestamptz"
         }

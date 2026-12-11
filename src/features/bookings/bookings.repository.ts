@@ -24,6 +24,8 @@ export interface BookingRequest {
   idempotencyKey: string;
 }
 
+export type Closure = Pick<typeof bookings.$inferInsert, 'status' | 'absenceAt' | 'absenceRecordedAt'>;
+
 const columns = {
   id: bookings.id,
   professionalId: bookings.professionalId,
@@ -129,6 +131,14 @@ export class BookingsRepository {
       .where(and(eq(bookings.tenantId, tenantId), eq(bookings.id, id)))
       .for('update', { of: bookings });
     return record;
+  }
+
+  /** Cancels or records attendance, with the absence it does or does not count as. */
+  async close(tx: Transaction, tenantId: string, id: string, changes: Closure) {
+    await tx
+      .update(bookings)
+      .set(changes)
+      .where(and(eq(bookings.tenantId, tenantId), eq(bookings.id, id)));
   }
 
   async move(tx: Transaction, tenantId: string, id: string, period: TimeSpan) {

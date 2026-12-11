@@ -21,13 +21,15 @@ The schema has 13 tables. Keys: `PK` is the primary key, `FK` a foreign key and 
 | `buffer_min` | integer | No | None | Yes |
 | `status` | booking_status | No | None | Yes |
 | `idempotency_key` | text | No | None | No |
+| `absence_at` | timestamp with time zone | Yes | None | No |
+| `absence_recorded_at` | timestamp with time zone | Yes | None | No |
 | `created_at` | timestamp with time zone | No | None | Yes |
 
 **Foreign keys:** `tenant_id` references `tenants.id` (on delete cascade), `professional_id` references `professionals.id` (on delete restrict), `client_id` references `users.id` (on delete restrict), `service_id` references `services.id` (on delete restrict)
 
 **Unique constraints:** None
 
-**Indexes:** `bookings_professional_id_idx`, `bookings_client_id_idx`, `bookings_tenant_period_idx`
+**Indexes:** `bookings_absences_idx`, `bookings_professional_id_idx`, `bookings_client_id_idx`, `bookings_tenant_period_idx`
 
 **Check constraints:** `bookings_buffer_non_negative`
 

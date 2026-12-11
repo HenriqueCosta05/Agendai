@@ -43,6 +43,11 @@
       "sublabel": "Code used by several features"
     },
     {
+      "id": "src_features_absences",
+      "label": "absences/",
+      "parent": "src_features"
+    },
+    {
       "id": "src_features_auth",
       "label": "auth/",
       "parent": "src_features",

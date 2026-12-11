@@ -27,6 +27,7 @@ const createProblems: ProblemExample[] = [
   [400, 'IDEMPOTENCY_KEY_INVALID', 'The Idempotency-Key header must be a UUID'],
   unauthenticated,
   forbidden,
+  [403, 'CLIENT_SUSPENDED', 'New bookings are blocked until 2027-04-02T10:00:00.000Z'],
   [404, 'NOT_FOUND', 'Professional not found'],
   slotTaken,
   [409, 'IDEMPOTENCY_KEY_IN_USE', 'A request with this idempotency key is still being processed.'],
@@ -57,6 +58,39 @@ export const RescheduleBookingDocs = () =>
       [409, 'BOOKING_NOT_RESCHEDULABLE', 'Only an upcoming, active booking can be rescheduled'],
       window,
       schedule,
+    ),
+  );
+
+const forbiddenRole: ProblemExample = [403, 'FORBIDDEN', 'Forbidden resource'];
+
+export const CancelBookingDocs = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Cancel an upcoming booking. A client cancelling less than 12 hours ahead is recorded as late_cancel.',
+      description: 'Cancelling a cancelled booking answers with it unchanged.',
+    }),
+    ApiOkResponse({ description: 'The cancelled booking', example: { ...booking, status: 'late_cancel' } }),
+    ApiProblems(
+      badId,
+      unauthenticated,
+      forbiddenRole,
+      notFound,
+      [409, 'BOOKING_NOT_CANCELLABLE', 'Only an upcoming, active booking can be cancelled'],
+    ),
+  );
+
+export const AttendanceDocs = () =>
+  applyDecorators(
+    ApiOperation({ summary: 'Record attendance or absence, by the professional of the booking, after it starts' }),
+    ApiOkResponse({ description: 'The booking', example: { ...booking, status: 'no_show' } }),
+    ApiProblems(
+      invalidRequest,
+      badId,
+      unauthenticated,
+      [403, 'FORBIDDEN', 'Only the professional of the booking records attendance'],
+      notFound,
+      [409, 'BOOKING_NOT_MARKABLE', 'Attendance cannot be recorded on a cancelled booking or one without a service'],
+      [422, 'ATTENDANCE_TOO_EARLY', 'Attendance can be recorded only after the booking starts'],
     ),
   );
 

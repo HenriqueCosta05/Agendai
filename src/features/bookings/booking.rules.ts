@@ -43,5 +43,26 @@ export const assertReschedulable = (booking: BookingRecord, now: Date, role: Use
   }
 };
 
+export const isCancelled = (status: BookingRecord['status']) => status === 'cancelled' || status === 'late_cancel';
+
+export const assertCancellable = (booking: BookingRecord, now: Date) => {
+  if (!isActive(booking.status) || booking.startsAt <= now) {
+    throw problem(409, 'BOOKING_NOT_CANCELLABLE', 'Only an upcoming, active booking can be cancelled');
+  }
+};
+
+const notMarkable = () =>
+  problem(409, 'BOOKING_NOT_MARKABLE', 'Attendance cannot be recorded on a cancelled booking or one without a service');
+
+// From the start of the booking on. Marking again corrects the record.
+export const assertMarkable = (booking: BookingRecord, now: Date) => {
+  if (isCancelled(booking.status) || !booking.serviceId) {
+    throw notMarkable();
+  }
+  if (now < booking.startsAt) {
+    throw problem(422, 'ATTENDANCE_TOO_EARLY', 'Attendance can be recorded only after the booking starts');
+  }
+};
+
 export const serviceMinutes = (booking: BookingRecord) =>
   (booking.blockedUntil.getTime() - booking.startsAt.getTime()) / 60_000 - booking.bufferMin;

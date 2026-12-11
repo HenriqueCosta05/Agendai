@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { professionals, units, users } from '../../shared/database/schema.js';
+import { Suspensions } from '../absences/suspensions.js';
 import { findIndividualServices } from '../availability/availability.queries.js';
 
 const required = <T>(row: T | undefined, what: string): T => {
@@ -15,7 +16,16 @@ const required = <T>(row: T | undefined, what: string): T => {
 /** What a booking refers to, each found only inside the caller's tenant. */
 @Injectable()
 export class BookingLookups {
-  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+  constructor(
+    @InjectDrizzle() private readonly db: NodePgDatabase,
+    private readonly suspensions: Suspensions,
+  ) {}
+
+  /** A client of the tenant who is not blocked from booking. */
+  async bookableClient(tenantId: string, id: string) {
+    await this.client(tenantId, id);
+    await this.suspensions.assertMayBook({ tenantId, clientId: id });
+  }
 
   async professional(tenantId: string, id: string) {
     const [row] = await this.db
