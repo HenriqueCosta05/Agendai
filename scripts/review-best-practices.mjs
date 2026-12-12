@@ -26,7 +26,8 @@ const SECRET_PATTERNS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key committed'],
   [/AKIA[0-9A-Z]{16}/, 'AWS access key'],
   [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
-  [/sk-[A-Za-z0-9_-]{20,}/, 'API key'],
+  // "sk-" must not continue a word (task-, disk-), unless what precedes it is an escape, %XX or a color code.
+  [/(?:(?<![A-Za-z0-9])|(?<=\\(?:[bfnrt]|u[0-9A-Fa-f]{4}|x[0-9A-Fa-f]{2})|%(?:25)*[0-9A-Fa-f]{2}|\[[0-9;]*m))sk-[A-Za-z0-9_-]{20,}/, 'API key'],
   [/[a-z]+:\/\/[^/\s:@'"]+:[^/\s@'"]{3,}@[^\s'"]+/, 'credentials embedded in a URL/connection string'],
   [/(password|passwd|secret|api[_-]?key|token|private[_-]?key)\s*[:=]\s*['"`][^'"`\s$]{8,}['"`]/i, 'hardcoded secret literal; read it from the environment'],
 ];
