@@ -25,14 +25,18 @@ The access column names who may call the endpoint. `public` needs no token. `any
 | POST | `/class-sessions/:id/bookings` | admin or client | 201 | `seatSchema` | `class-sessions.controller.book` |
 | POST | `/class-sessions/:id/waitlist` | admin or client | 201 | `seatSchema` | `class-sessions.controller.join` |
 | POST | `/class-sessions/:id/waitlist/accept` | client | 201 | None | `class-sessions.controller.accept` |
+| GET | `/health` | public | 200 | None | `health.controller.health` |
+| POST | `/internal/outbox/drain` | public | 200 | None | `drain.controller.drain` |
 | GET | `/me` | any signed-in user | 200 | None | `me.controller.me` |
 | POST | `/members` | admin | 201 | `createMemberSchema` | `members.controller.create` |
 | GET | `/metrics` | public | 200 | None | `metrics.controller.scrape` |
+| GET | `/metrics/occupancy` | admin | 200 | None | `occupancy.controller.report` |
 | GET | `/professionals` | any signed-in user | 200 | None | `professionals.controller.list` |
 | POST | `/professionals` | admin | 201 | `createProfessionalSchema` | `professionals.controller.create` |
 | DELETE | `/professionals/:id` | admin | 204 | None | `professionals.controller.remove` |
 | GET | `/professionals/:id` | any signed-in user | 200 | None | `professionals.controller.get` |
 | PATCH | `/professionals/:id` | admin | 200 | `updateProfessionalSchema` | `professionals.controller.update` |
+| GET | `/ready` | public | 200 | None | `health.controller.ready` |
 | GET | `/services` | any signed-in user | 200 | None | `services.controller.list` |
 | POST | `/services` | admin | 201 | `createServiceSchema` | `services.controller.create` |
 | DELETE | `/services/:id` | admin | 204 | None | `services.controller.remove` |
@@ -44,3 +48,4 @@ The access column names who may call the endpoint. `public` needs no token. `any
 | GET | `/units/:id` | any signed-in user | 200 | None | `units.controller.get` |
 | PATCH | `/units/:id` | admin | 200 | `updateUnitSchema` | `units.controller.update` |
 | GET | `/units/:id/availability` | any signed-in user | 200 | None | `availability.controller.availability` |
+| POST | `/webhooks/payments` | public | 200 | `paymentEventSchema` | `payments.controller.receive` |

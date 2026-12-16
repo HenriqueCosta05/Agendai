@@ -20,7 +20,7 @@ const createApp = async (clock: TestClock, overrides: Overrides) => {
     .overrideProvider(Clock)
     .useValue(clock);
   const moduleRef = await overrides(builder).compile();
-  return moduleRef.createNestApplication<NestExpressApplication>();
+  return moduleRef.createNestApplication<NestExpressApplication>({ rawBody: true });
 };
 
 /** The real application on the test database, with a clock that starts at `NOW` and only tests move. */
@@ -30,7 +30,7 @@ export const startApi = async (overrides: Overrides = (builder) => builder) => {
   // The same order as main.ts: the documentation routes are added before the app starts.
   configureHttp(app);
   await app.listen(0, '127.0.0.1');
-  const db = drizzle(inject('databaseUrl'));
+  const db = drizzle(inject('adminDatabaseUrl'));
   const tokens = app.get(TokenService, { strict: false });
 
   const as = async (userId: string) => {

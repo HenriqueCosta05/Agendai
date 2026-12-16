@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Sprint 4: production
+
+#### Changed
+
+- **Breaking for existing setups:** the API and the worker connect with two restricted database logins (`DATABASE_URL`, `WORKER_DATABASE_URL`), and migrations run as the owner (`MIGRATION_DATABASE_URL`) with `node dist/migrate.js`. Row level security is forced on every tenant table. In production the API refuses to start with any other kind of login. A `.env` from before needs the new variables from `.env.example`.
+- **Behavior change:** `GET /metrics` needs `METRICS_TOKEN`, and without it does not exist in production.
+- **Behavior change:** at most `MAIL_LIMIT_GLOBAL_PER_DAY` notifications (100) leave in 24 hours across all tenants.
+- Booking responses carry `paymentStatus`.
+
+#### Added
+
+- `GET /health`, `GET /ready` and `POST /internal/outbox/drain` for a scheduler.
+- `POST /webhooks/payments`, signed and idempotent, and `GET /metrics/occupancy`.
+- A rate limit per tenant.
+- A server span per request, one trace from request to delivery, OTLP metrics and Sentry.
+- A gitleaks job, a deploy job that stays skipped until configured, scripts in `infra/`, the runbook and ADR 0004.
+
 ### Changed
 
 - **Behavior change:** a client can reschedule only 12 hours or more before the current start, instead of 1 hour. Later, `PATCH /bookings/:id/reschedule` answers `409 BOOKING_NOT_RESCHEDULABLE`. Admins have no limit. This stops a late booking from being moved away and then cancelled free.

@@ -11,16 +11,12 @@ RUN npm run build
 FROM base AS prod-deps
 RUN npm ci --omit=dev
 
-FROM build AS migrate
-COPY drizzle.config.ts ./
-COPY drizzle ./drizzle
-USER node
-CMD ["npx", "drizzle-kit", "migrate"]
-
+# One image for the API and for the migration job, which runs `node dist/migrate.js` with the owner's login.
 FROM base AS runtime
 ENV NODE_ENV=production
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY drizzle ./drizzle
 USER node
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

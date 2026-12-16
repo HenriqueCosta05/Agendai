@@ -1,11 +1,13 @@
 import { SpanStatusCode, trace, type Attributes, type Span } from '@opentelemetry/api';
+import { safeError, safeStack } from '../errors/safe-error.js';
 import { currentRequestId } from './request-context.js';
 
 const TRACER = 'agendai';
 
+// Traces leave the process: no query parameter or address goes with them.
 const fail = (span: Span, error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  span.recordException(error instanceof Error ? error : message);
+  const { name, message } = safeError(error);
+  span.recordException({ name, message, stack: safeStack(error) });
   span.setStatus({ code: SpanStatusCode.ERROR, message });
 };
 

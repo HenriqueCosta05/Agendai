@@ -1,0 +1,13 @@
+# Prometheus-format rules for Grafana Cloud (Mimir). The metric arrives over OTLP from the API.
+# Checked by `promtool test rules`, see alerts.test.yml.
+groups:
+  - name: agendai-production
+    rules:
+      - alert: AgendaiServerErrorsAboveOnePercent
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{job="agendai-api", http_response_status_code=~"5.."}[5m]))
+            / sum(rate(http_server_request_duration_seconds_count{job="agendai-api"}[5m])) > 0.01
+        labels:
+          severity: critical
+        annotations:
+          summary: More than 1% of requests answered 5xx in the last 5 minutes

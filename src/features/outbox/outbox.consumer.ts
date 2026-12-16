@@ -3,12 +3,15 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Span } from '@opentelemetry/api';
 import { and, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { WORKER_DB } from '../../shared/database/connections.js';
+import { runInScope } from '../../shared/database/db-scope.js';
 import { outboxEvents } from '../../shared/database/schema.js';
 import type { Transaction } from '../../shared/database/transaction.js';
 import { OutboxHandlers, type Delivery, type Outcome } from '../../shared/outbox/outbox.handlers.js';
 import type { OutboxEvent } from '../../shared/outbox/outbox.js';
 import { Clock } from '../../shared/time/clock.js';
 import { withSpan } from '../../shared/tracing/span.js';
+import { continueTrace } from '../../shared/tracing/trace-context.js';
 import { describeFailure } from './failure.js';
 import { OutboxMetrics } from './outbox.metrics.js';
 import type { DeliveryJob } from './queues.js';
@@ -35,13 +38,18 @@ const isDelivery = (result: Outcome | Delivery): result is Delivery =>
 @Injectable()
 export class OutboxConsumer {
   constructor(
-    @InjectDrizzle() private readonly db: NodePgDatabase,
+    @InjectDrizzle(WORKER_DB) private readonly db: NodePgDatabase,
     private readonly handlers: OutboxHandlers,
     private readonly clock: Clock,
     private readonly metrics: OutboxMetrics,
   ) {}
 
+  // The tenant is set before the first query, so a handler reads that tenant's rows and no other.
   consume(job: DeliveryJob): Promise<void> {
+    return continueTrace(job.traceParent, () => runInScope({ tenantId: job.tenantId }, () => this.process(job)));
+  }
+
+  private process(job: DeliveryJob): Promise<void> {
     const attributes = { tenant_id: job.tenantId, event_id: job.eventId };
     return withSpan('outbox.process', attributes, async (span) => {
       let claimed = false;
@@ -58,11 +66,6 @@ export class OutboxConsumer {
         await this.describeQueue(span);
       }
     });
-  }
-
-  /** The queue gave up on the event: it stays here as failed, to be looked at and sent back by hand. */
-  async deadLetter(job: DeliveryJob) {
-    await this.db.update(outboxEvents).set({ status: 'failed' }).where(pendingEvent(job));
   }
 
   // Everything that needs a lock happens here, and the transaction ends before anything is sent.

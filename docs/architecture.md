@@ -51,7 +51,9 @@ Changes to the seats or the waitlist of a class lock the `class_sessions` row fi
 
 ## Tenancy
 
-The database uses one shared schema. Every business table has a `tenant_id` column. The access token identifies a user, and that user's `tenantId` scopes every query in the services. A request cannot name a tenant. A body field called `tenantId` is ignored.
+The database uses one shared schema. Every business table has a `tenant_id` column. The access token identifies a user, and that user's `tenantId` scopes every query in the services. A signed-in request cannot name a tenant. A body field called `tenantId` is ignored. The payment webhook is the exception: its tenant comes from the signed body, because the provider has no account.
+
+PostgreSQL enforces the same boundary with row level security. The API and the worker connect as two restricted roles, and each transaction sets `app.tenant_id`. A query that forgets its filter returns only the rows of that tenant, and no rows at all without one. [ADR 0004](adr/0004-row-level-security.md) describes the roles and the two narrow reads that happen before a tenant is known.
 
 Services check cross-references before they write. For example, creating a professional verifies that the unit and the user both belong to the caller's tenant. The `tenants` table itself has no `tenant_id`, and neither does `refresh_tokens`, which holds state for the authentication library.
 

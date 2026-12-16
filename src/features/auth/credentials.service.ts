@@ -40,7 +40,7 @@ export class CredentialsService {
       return null;
     }
     if (this.passwordHasher.needsRehash(found.passwordHash)) {
-      await this.usersRepository.updatePasswordHash(found.user.id, await this.passwordHasher.hash(password));
+      await this.usersRepository.updatePasswordHash(found.user,await this.passwordHasher.hash(password));
     }
     return found.user;
   }

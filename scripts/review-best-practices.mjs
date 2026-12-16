@@ -13,7 +13,7 @@ let text;
 let name;
 const findings = [];
 // SDK classes from packages that are meant to be constructed by the application.
-const NOT_INJECTABLE = new Set(['NodeTracerProvider']);
+const NOT_INJECTABLE = new Set(['NodeTracerProvider', 'MeterProvider']);
 const add = (tag, line, msg) => findings.push(`[${tag}] ${rel(file)}${line ? `:${line}` : ''} ${msg}`);
 
 const scan = (tag, regex, msg) => {

@@ -18,9 +18,14 @@ services:
   migrate:
     build:
       context: .
-      target: migrate
+      target: runtime
+    command: ['node', 'dist/migrate.js']
     environment:
+      MIGRATION_DATABASE_URL: ${DOCKER_MIGRATION_DATABASE_URL?set DOCKER_MIGRATION_DATABASE_URL in .env}
       DATABASE_URL: ${DOCKER_DATABASE_URL?set DOCKER_DATABASE_URL in .env}
+      WORKER_DATABASE_URL: ${DOCKER_WORKER_DATABASE_URL?set DOCKER_WORKER_DATABASE_URL in .env}
+      # Local only: creates the two logins from the URLs above.
+      PROVISION_DB_LOGINS: 'true'
     depends_on:
       db:
         condition: service_healthy
@@ -33,16 +38,21 @@ services:
     environment:
       PORT: '3000'
       DATABASE_URL: ${DOCKER_DATABASE_URL?set DOCKER_DATABASE_URL in .env}
+      WORKER_DATABASE_URL: ${DOCKER_WORKER_DATABASE_URL?set DOCKER_WORKER_DATABASE_URL in .env}
       JWT_SECRET: ${JWT_SECRET?set JWT_SECRET in .env}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
       AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-20}
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+      TENANT_RATE_LIMIT_PER_MINUTE: ${TENANT_RATE_LIMIT_PER_MINUTE:-1200}
+      METRICS_TOKEN: ${METRICS_TOKEN?set METRICS_TOKEN in .env}
       API_DOCS: ${API_DOCS:-false}
       # Fixed on purpose: this stack never sends mail outside the machine. Read it at http://127.0.0.1:8025.
       SMTP_URL: smtp://mailpit:1025
       SMTP_STARTTLS: never
       MAIL_LIMIT_PER_TENANT_PER_HOUR: ${MAIL_LIMIT_PER_TENANT_PER_HOUR:-200}
+      MAIL_LIMIT_GLOBAL_PER_DAY: ${MAIL_LIMIT_GLOBAL_PER_DAY:-100}
     ports:
       - '3000:3000'
     depends_on:
@@ -62,8 +72,14 @@ services:
       - prometheus-data:/prometheus
     ports:
       - '127.0.0.1:9090:9090'
+    secrets:
+      - metrics_token
     depends_on:
       - api
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN
 
 volumes:
   pgdata:

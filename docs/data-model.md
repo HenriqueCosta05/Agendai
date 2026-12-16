@@ -16,13 +16,13 @@ The schema has fourteen tables. This page explains what each one holds and which
 | --- | --- | --- |
 | Tenancy and people | `tenants`, `users` | A clinic, and the people who sign in to it. |
 | Scheduling setup | `units`, `services`, `professionals`, `schedules`, `time_off` | Where work happens, what is offered, who offers it, when, and when they are unavailable. |
-| Bookings | `bookings`, `professional_occupancy` | Reservations of a professional for a client over an absolute time range, and the time each professional is occupied. |
+| Bookings | `bookings`, `professional_occupancy`, `payment_events` | Reservations of a professional for a client over an absolute time range, the time each professional is occupied, and what the payment provider reported. |
 | Classes | `class_sessions`, `waitlist_entries` | Sessions with several seats, and the clients waiting for a seat. |
 | Platform | `outbox_events`, `refresh_tokens`, `idempotency_keys` | Events waiting to be published, refresh-token state and the outcomes of idempotent requests. |
 
 ## Tenant scope
 
-Every business table has a `tenant_id` column that references `tenants.id` with `ON DELETE CASCADE`. Deleting a tenant removes its rows. The `tenants` table has no `tenant_id`. The `refresh_tokens` and `idempotency_keys` tables have none either, because they hold state for libraries. An idempotency key is a digest that includes the tenant and the user. Queries that read business tables must filter by `tenant_id`.
+Every business table has a `tenant_id` column that references `tenants.id` with `ON DELETE CASCADE`. Deleting a tenant removes its rows. The `tenants` table has no `tenant_id`. The `refresh_tokens` and `idempotency_keys` tables have none either, because they hold state for libraries. An idempotency key is a digest that includes the tenant and the user. Queries that read business tables must filter by `tenant_id`, and row level security refuses the rows of other tenants even when a query does not. See [ADR 0004](adr/0004-row-level-security.md).
 
 ## Times
 
@@ -36,6 +36,7 @@ Two kinds of time appear in the schema:
 The database enforces these rules, so they hold even when the application has a bug.
 
 - `users.email` is unique across all tenants.
+- `payment_events.event_id` is unique, so an event is applied once however often it arrives.
 - `professionals.user_id` is unique, so one user is at most one professional.
 - `services` requires a duration above zero, a buffer of zero or more, and a capacity of at least one.
 - `schedules` requires a weekday from 0 to 6, and a start time before the end time.

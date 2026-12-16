@@ -3,12 +3,14 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { DrizzleModule } from '@nestjs/drizzle';
-import { drizzle } from 'drizzle-orm/node-postgres';
+import { DatabaseModule } from './shared/database/database.module.js';
 import { AuthModule } from './features/auth/auth.module.js';
 import { AvailabilityModule } from './features/availability/availability.module.js';
 import { BookingsModule } from './features/bookings/bookings.module.js';
 import { ClassesModule } from './features/classes/classes.module.js';
+import { HealthModule } from './features/health/health.module.js';
+import { PaymentsModule } from './features/payments/payments.module.js';
+import { OccupancyModule } from './features/occupancy/occupancy.module.js';
 import { MetricsModule } from './features/metrics/metrics.module.js';
 import { NotificationsModule } from './features/notifications/notifications.module.js';
 import { OutboxModule } from './features/outbox/outbox.module.js';
@@ -19,9 +21,11 @@ import { UnitsModule } from './features/units/units.module.js';
 import { UsersModule } from './features/users/users.module.js';
 import { validateEnv, type Env } from './shared/config/env.schema.js';
 import { ProblemDetailsFilter } from './shared/errors/problem-details.filter.js';
+import { ErrorReporterModule } from './shared/errors/error-reporter.js';
 import { IdempotencyStoreModule } from './shared/idempotency/idempotency-store.module.js';
 import { ObserveModule } from './shared/observe/observe.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
+import { TenantRateLimitModule } from './shared/rate-limit/tenant-rate-limit.module.js';
 import { TimeModule } from './shared/time/time.module.js';
 import { TracingModule } from './shared/tracing/tracing.module.js';
 
@@ -36,13 +40,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
       }),
     }),
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
-    DrizzleModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        drizzle,
-        connection: config.get('DATABASE_URL', { infer: true }),
-      }),
-    }),
+    DatabaseModule,
     RateLimitModule,
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
@@ -57,8 +55,10 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
       }),
     }),
     AuthorizationModule.forRoot(),
+    TenantRateLimitModule,
     TimeModule,
     TracingModule,
+    ErrorReporterModule,
     IdempotencyStoreModule,
     OutboxHandlersModule,
     NotificationsModule,
@@ -72,6 +72,9 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
     ServicesModule,
     ProfessionalsModule,
     MetricsModule,
+    HealthModule,
+    PaymentsModule,
+    OccupancyModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },

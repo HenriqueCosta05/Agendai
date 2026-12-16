@@ -12,17 +12,27 @@ The API validates these variables when it starts and refuses to boot when a requ
 | --- | --- | --- | --- | --- |
 | `NODE_ENV` | No | `development` | `development`, `test`, `production` | Runtime mode: development, test or production. |
 | `PORT` | No | `3000` | integer | TCP port the HTTP server listens on. |
-| `DATABASE_URL` | Yes | None | string | PostgreSQL connection string used by the API and the migrations. |
+| `DATABASE_URL` | Yes | None | string | PostgreSQL login of the API. In production a member of agendai_api only. |
+| `WORKER_DATABASE_URL` | No | None | string | PostgreSQL login of the worker, a member of agendai_worker only. Required in production. |
 | `JWT_SECRET` | Yes | None | string | Secret that signs access tokens. Use at least 32 characters. |
 | `OBSERVE_APP_KEY` | No | None | string | NestJS Observe application key. Without it no telemetry is sent. |
 | `OBSERVE_APP_SECRET` | No | None | string | NestJS Observe application secret, paired with OBSERVE_APP_KEY. |
 | `RATE_LIMIT_PER_MINUTE` | No | `300` | integer | Requests per minute one IP may send to each route. Counted in memory, so per instance. |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | No | `20` | integer | The same limit for each route under /auth. |
+| `TENANT_RATE_LIMIT_PER_MINUTE` | No | `1200` | integer | Authenticated requests per minute of all users of one tenant together. Counted per instance. |
+| `METRICS_TOKEN` | No | None | string | Bearer token for GET /metrics. Unset, the route is open outside production and absent in it. |
 | `TRUST_PROXY_HOPS` | No | `0` | integer | Reverse proxies in front of the API. Without it, clients behind a proxy share one rate limit. |
 | `API_DOCS` | No | None | `true`, `false` | Serves /docs and /docs-json. Unset, they are served outside production only. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No | None | string | Base URL of an OTLP/HTTP collector, such as http://localhost:4318. Without it no span is exported. |
+| `SENTRY_DSN` | No | None | string | Sentry project DSN. Without it no error is reported. |
+| `APP_RELEASE` | No | `dev` | string | Version of the running code, such as the commit. Sentry and traces carry it. |
 | `WORKER_ENABLED` | No | `true` | `true`, `false` | Runs the outbox worker inside this process. It delivers reminders and expires waitlist offers. |
+| `DRAIN_AUDIENCE` | No | None | string | Audience of the scheduler token for POST /internal/outbox/drain: the URL it calls. Unset, no route. |
+| `DRAIN_SERVICE_ACCOUNT` | No | None | string | E-mail of the only service account that may call the drain route. |
+| `DRAIN_BUDGET_SECONDS` | No | `120` | integer | How long one drain request keeps taking events. Keep it under the scheduler and platform timeouts. |
+| `WEBHOOK_HMAC_SECRET` | No | None | string | Secret shared with the payment provider. Unset, POST /webhooks/payments answers 404. |
 | `SMTP_URL` | No | None | string | SMTP server for e-mail, such as smtp://127.0.0.1:1025 (Mailpit). Required in production. |
 | `SMTP_STARTTLS` | No | None | `required`, `opportunistic`, `never` | STARTTLS policy. Unset, it is required except for a server on localhost. |
 | `MAIL_FROM` | No | `Agendai <no-reply@agendai.test>` | string | Sender of every e-mail. |
 | `MAIL_LIMIT_PER_TENANT_PER_HOUR` | No | `200` | integer | Notifications one tenant may send in an hour. Above it they wait, because sign-up is open. |
+| `MAIL_LIMIT_GLOBAL_PER_DAY` | No | `100` | integer | Notifications of all tenants together in 24 hours. Sign-up does not verify e-mail; 0 sends none. |

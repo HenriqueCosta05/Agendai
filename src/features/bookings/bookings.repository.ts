@@ -34,6 +34,7 @@ const columns = {
   clientId: bookings.clientId,
   classSessionId: bookings.classSessionId,
   status: bookings.status,
+  paymentStatus: bookings.paymentStatus,
   bufferMin: bookings.bufferMin,
   startsAt: periodStart(bookings.period),
   blockedUntil: periodEnd(bookings.period),

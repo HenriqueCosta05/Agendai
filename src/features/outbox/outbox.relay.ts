@@ -3,11 +3,13 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { fromDrizzle, type PgBoss } from 'pg-boss';
+import { WORKER_DB } from '../../shared/database/connections.js';
 import { outboxEvents } from '../../shared/database/schema.js';
 import type { Transaction } from '../../shared/database/transaction.js';
 import { OFFER_EXPIRES } from '../../shared/outbox/waitlist-events.js';
 import { Clock } from '../../shared/time/clock.js';
-import { OUTBOX_QUEUE } from './queues.js';
+import { ErrorReporter } from '../../shared/errors/error-reporter.js';
+import { OUTBOX_QUEUE, type DeliveryJob } from './queues.js';
 
 const BATCH = 100;
 // What one tenant may take of a batch, so a backlog of its own never fills a pass.
@@ -38,9 +40,21 @@ const nextInTurn = (tx: Transaction, due: SQL | undefined) => {
 @Injectable()
 export class OutboxRelay {
   constructor(
-    @InjectDrizzle() private readonly db: NodePgDatabase,
+    @InjectDrizzle(WORKER_DB) private readonly db: NodePgDatabase,
     private readonly clock: Clock,
+    private readonly reporter: ErrorReporter,
   ) {}
+
+  /** The queue gave up on the event: it stays here as failed, to be looked at and sent back by hand. */
+  async deadLetter({ tenantId, eventId }: DeliveryJob) {
+    const event = and(eq(outboxEvents.tenantId, tenantId), eq(outboxEvents.id, eventId));
+    await this.db
+      .update(outboxEvents)
+      .set({ status: 'failed' })
+      .where(and(event, eq(outboxEvents.status, 'pending')));
+    const gaveUp = new Error('An outbox event was dead-lettered after its last attempt');
+    this.reporter.report(gaveUp, { event_id: eventId, tenant_id: tenantId });
+  }
 
   // One transaction for the job and the mark: an event is queued exactly when it is recorded as queued.
   dispatchDue(boss: PgBoss): Promise<number> {
@@ -67,7 +81,12 @@ export class OutboxRelay {
     );
     // The conditions again beside the lock: another instance may have queued a row in the meantime.
     return tx
-      .select({ eventId: outboxEvents.id, tenantId: outboxEvents.tenantId, type: outboxEvents.type })
+      .select({
+        eventId: outboxEvents.id,
+        tenantId: outboxEvents.tenantId,
+        type: outboxEvents.type,
+        traceParent: outboxEvents.traceParent,
+      })
       .from(outboxEvents)
       .where(and(inArray(outboxEvents.id, nextInTurn(tx, due)), due))
       .for('update', { skipLocked: true });

@@ -23,6 +23,8 @@ export const outboxEvents = pgTable(
     claimedUntil: at('claimed_until'),
     processedAt: at('processed_at'),
     lastError: text('last_error'),
+    /** The trace of the request that wrote the event, so its delivery appears in the same one. */
+    traceParent: text('trace_parent'),
     createdAt: at('created_at').notNull().defaultNow(),
   },
   (table) => [

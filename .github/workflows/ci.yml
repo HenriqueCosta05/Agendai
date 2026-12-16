@@ -9,6 +9,20 @@ permissions:
   contents: read
 
 jobs:
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The whole history: a secret removed by a later commit is still public.
+          fetch-depth: 0
+      - name: Look for committed secrets
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro"
+          zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+          git /repo --redact --no-banner --exit-code 1
+
   gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -59,4 +73,37 @@ jobs:
       - name: Apply every migration to an empty database
         run: npm run db:migrate
         env:
-          DATABASE_URL: postgres://postgres@localhost:5432/agendai
+          MIGRATION_DATABASE_URL: postgres://postgres@localhost:5432/agendai
+
+  deploy:
+    # Skipped, not failed, until the owner sets the repository variables. Pull requests never reach it.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    needs: [secrets, gate, integration, migrations]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    # One deploy at a time, and a running one is never cut in the middle of its migrations.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # This job can get a Google Cloud token, so its actions are pinned to commits: a tag can be moved.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: agendai-deploy@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - run: infra/gcp/deploy.sh
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_REGION: ${{ vars.GCP_REGION }}
+          APP_RELEASE: ${{ github.sha }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          SENTRY_ENABLED: ${{ vars.SENTRY_ENABLED }}
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}

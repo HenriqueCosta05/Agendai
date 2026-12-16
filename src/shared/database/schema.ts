@@ -15,6 +15,7 @@ export const bookingStatus = pgEnum('booking_status', [
   'late_cancel',
 ]);
 export const waitlistStatus = pgEnum('waitlist_status', ['waiting', 'offered', 'accepted', 'expired']);
+export const paymentStatus = pgEnum('payment_status', ['paid', 'failed']);
 
 export const users = pgTable(
   'users',
@@ -181,6 +182,8 @@ export const bookings = pgTable(
     /** Set while the booking counts as an absence: when the client was absent, and when that was recorded. */
     absenceAt: at('absence_at'),
     absenceRecordedAt: at('absence_recorded_at'),
+    /** What the payment provider last reported. Null until it reports something. */
+    paymentStatus: paymentStatus('payment_status'),
     createdAt: at('created_at').notNull().defaultNow(),
   },
   (table) => [
@@ -195,6 +198,25 @@ export const bookings = pgTable(
     // Serves the tenant's listing by period. Without it no index of this table starts with tenant_id.
     index('bookings_tenant_period_idx').using('gist', table.tenantId, table.period),
     check('bookings_buffer_non_negative', sql`${table.bufferMin} >= 0`),
+  ],
+);
+
+// One row per event of the payment provider: its id is the primary key, which is what makes a repeat harmless.
+export const paymentEvents = pgTable(
+  'payment_events',
+  {
+    eventId: text('event_id').primaryKey(),
+    tenantId: tenantId(),
+    bookingId: uuid('booking_id')
+      .notNull()
+      .references(() => bookings.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    receivedAt: at('received_at').notNull(),
+  },
+  (table) => [
+    index('payment_events_booking_idx').on(table.tenantId, table.bookingId),
+    check('payment_events_amount_non_negative', sql`${table.amountCents} >= 0`),
   ],
 );
 
