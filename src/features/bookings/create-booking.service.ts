@@ -2,10 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { isExclusionViolation } from '../../shared/database/pg-errors.js';
+import type { TimeSpan } from '../../shared/database/ranges.js';
+import type { Transaction } from '../../shared/database/transaction.js';
 import { addEvents } from '../../shared/outbox/outbox.js';
 import { reminderEvents } from '../../shared/outbox/reminders.js';
 import { Clock } from '../../shared/time/clock.js';
 import { withSpan } from '../../shared/tracing/span.js';
+import { findTimeOff } from '../availability/availability.queries.js';
 import { isOnScheduleGrid } from '../availability/schedule-grid.js';
 import type { User } from '../users/user.js';
 import { asConflict } from './booking-conflict.js';
@@ -56,9 +59,17 @@ export class CreateBookingService {
     return this.store(request, { start: startsAt, end }, bufferMin);
   }
 
+  // Again, under the agenda lock: time off may have been added since the grid was read.
+  private async assertStillWorking(tx: Transaction, { tenantId, professionalId }: BookingRequest, period: TimeSpan) {
+    if ((await findTimeOff(tx, { tenantId, ids: [professionalId] }, period)).length > 0) {
+      throw outsideSchedule();
+    }
+  }
+
   private async store(request: BookingRequest, period: { start: Date; end: Date }, bufferMin: number) {
     try {
       const id = await this.repository.transactionFor(request.professionalId, async (tx) => {
+        await this.assertStillWorking(tx, request, period);
         const bookingId = await this.repository.insert(tx, request, period, bufferMin);
         const reminded = { tenantId: request.tenantId, bookingId, startsAt: request.startsAt };
         await addEvents(tx, reminderEvents(reminded, this.clock.now()));
