@@ -145,6 +145,23 @@ The rules:
 - When the unit moves its clocks, a repeated local time means its first occurrence, and a skipped one moves forward by the same amount.
 - Dates and instants outside the years 1900 to 2999 return `400 VALIDATION_FAILED`.
 
+## Schedules and time off
+
+All paths start with `/professionals/:id`.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /schedule` | Reads the weekly windows, for an `admin` or the professional themself. |
+| `PUT /schedule` | Replaces the whole week, for an `admin`. |
+| `GET /time-off?from=&limit=&offset=` | Lists time off that ends after `from` (now by default), for an `admin` or the professional. |
+| `POST /time-off` | Blocks a period of at most 366 days, for an `admin`. |
+| `DELETE /time-off/:timeOffId` | Removes a period, for an `admin`. |
+
+- A window is `{ "weekday": 1, "startTime": "09:00", "endTime": "12:00" }`, in the unit's local time. Weekday 0 is Sunday.
+- Windows of one weekday cannot overlap, and a week holds at most 50.
+- `startsAt` and `endsAt` of time off are instants with an offset.
+- Neither change cancels what is already booked. `POST /time-off` answers with `overlappingBookingIds` and `overlappingClassSessionIds`, for the admin to move or cancel.
+
 ## Bookings
 
 | Endpoint | What it does |

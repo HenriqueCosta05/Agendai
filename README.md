@@ -10,6 +10,7 @@ Implemented:
 
 - Auth with roles (`admin`, `professional`, `client`): sign-up, sign-in, refresh tokens, member creation
 - CRUDs for units, services and professionals
+- Weekly schedules and time off for each professional
 - Availability, and bookings with rescheduling and idempotent creation
 - Cancellation with a 12 hour policy, attendance, and a 7 day block after 3 absences
 - Group classes with capacity enforced by the database, and a waitlist with 30 minute offers
@@ -21,7 +22,7 @@ Implemented:
 
 Prepared but not deployed: Cloud Run, Secret Manager, Cloud Scheduler, Grafana, Sentry and the budget alert. There is no public URL yet. The [runbook](docs/runbook.md) has the steps.
 
-Not implemented yet: schedule and time-off management, and the WhatsApp and Google Calendar integrations (see [docs/architecture.md](docs/architecture.md)).
+Not implemented yet: the WhatsApp and Google Calendar integrations (see [docs/architecture.md](docs/architecture.md)).
 
 ## Budget alert
 

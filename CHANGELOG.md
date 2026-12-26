@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Schedules and time off
+
+#### Added
+
+- `GET` and `PUT /professionals/:id/schedule`, and `GET`, `POST` and `DELETE /professionals/:id/time-off`.
+
+#### Fixed
+
+- `POST /bookings` checks time off again inside its transaction, so a booking cannot land in time off added while it was being made.
+
 ### Sprint 4: production
 
 #### Changed

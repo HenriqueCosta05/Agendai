@@ -69,10 +69,12 @@ There are three roles. Every route is protected by `@Can()` or `@Public()`. A ro
 | `professional` | Yes | No | No |
 | `client` | Yes | No | No |
 
+Schedules and time off are written by admins. An admin reads any of them, and a professional only their own.
+
 Bookings have their own rules: admins and clients create, reschedule and cancel them, the professional of a booking records attendance, and each role reads a different set. See [Bookings](api.md#bookings).
 
 The rules live in `AccessPolicy` (`src/features/auth/access.policy.ts`). A signed-in user who lacks the role receives `403 Forbidden`. A request without a valid token receives `401 Unauthorized`.
 
 ## Current scope
 
-The API covers sign-up and sign-in, members, the CRUD endpoints for units, services and professionals, availability, bookings, cancellation, attendance, group classes with waitlists and e-mail reminders. No endpoint writes to schedules or time off yet, so they are filled directly in the database. The [API](api.md) page lists what is available today.
+The API covers sign-up and sign-in, members, the CRUD endpoints for units, services and professionals, weekly schedules and time off, availability, bookings, cancellation, attendance, group classes with waitlists and e-mail reminders. The [API](api.md) page lists what is available today.
