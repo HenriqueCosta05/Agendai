@@ -115,6 +115,11 @@
       "sublabel": "Professionals CRUD"
     },
     {
+      "id": "src_features_schedules",
+      "label": "schedules/",
+      "parent": "src_features"
+    },
+    {
       "id": "src_features_services",
       "label": "services/",
       "parent": "src_features",
