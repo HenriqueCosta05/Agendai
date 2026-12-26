@@ -16,6 +16,7 @@ import { NotificationsModule } from './features/notifications/notifications.modu
 import { OutboxModule } from './features/outbox/outbox.module.js';
 import { OutboxHandlersModule } from './shared/outbox/outbox.handlers.js';
 import { ProfessionalsModule } from './features/professionals/professionals.module.js';
+import { SchedulesModule } from './features/schedules/schedules.module.js';
 import { ServicesModule } from './features/services/services.module.js';
 import { UnitsModule } from './features/units/units.module.js';
 import { UsersModule } from './features/users/users.module.js';
@@ -71,6 +72,7 @@ import { TracingModule } from './shared/tracing/tracing.module.js';
     ClassesModule,
     ServicesModule,
     ProfessionalsModule,
+    SchedulesModule,
     MetricsModule,
     HealthModule,
     PaymentsModule,

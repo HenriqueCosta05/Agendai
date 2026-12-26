@@ -36,6 +36,8 @@ The access column names who may call the endpoint. `public` needs no token. `any
 | DELETE | `/professionals/:id` | admin | 204 | None | `professionals.controller.remove` |
 | GET | `/professionals/:id` | any signed-in user | 200 | None | `professionals.controller.get` |
 | PATCH | `/professionals/:id` | admin | 200 | `updateProfessionalSchema` | `professionals.controller.update` |
+| GET | `/professionals/:professionalId/schedule` | admin or professional | 200 | None | `schedules.controller.getSchedule` |
+| PUT | `/professionals/:professionalId/schedule` | admin | 200 | `replaceScheduleSchema` | `schedules.controller.replaceSchedule` |
 | GET | `/ready` | public | 200 | None | `health.controller.ready` |
 | GET | `/services` | any signed-in user | 200 | None | `services.controller.list` |
 | POST | `/services` | admin | 201 | `createServiceSchema` | `services.controller.create` |

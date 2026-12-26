@@ -11,6 +11,11 @@ export class AccessPolicy {
     return user?.role === 'admin';
   }
 
+  /** Reading a schedule and time off. The service narrows a professional to their own. */
+  readAgenda(user: User | null) {
+    return user?.role === 'admin' || user?.role === 'professional';
+  }
+
   /** Creating, rescheduling and cancelling bookings. */
   book(user: User | null) {
     return user?.role === 'admin' || user?.role === 'client';
