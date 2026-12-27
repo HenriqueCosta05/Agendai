@@ -1,8 +1,27 @@
-# Agendai
+<h1 align="center">Agendai</h1>
+<h3 align="center">Multi-tenant scheduling API for clinics</h3>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white" alt="NestJS" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Drizzle-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black" alt="Drizzle" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus" />
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+</p>
 
 Multi-tenant scheduling API for clinics. Built with NestJS 12, PostgreSQL and Docker Compose, with Prometheus metrics.
 
 Each clinic is a tenant. Every row carries a `tenant_id`, every query is scoped to the tenant in the caller's access token, and PostgreSQL row level security enforces the same boundary.
+
+## Booking flow
+
+The booking and its reminders commit in one transaction. The database decides between concurrent requests, and mail is sent outside the request.
+
+![Sequence: POST /bookings writes the booking and its outbox events in one transaction; a worker later sends the reminder](.github/assets/booking-flow.svg)
 
 ## Status
 
@@ -82,8 +101,8 @@ The code is organised by feature. See [docs/architecture.md](docs/architecture.m
 src/
   features/   auth, users, units, services, professionals, availability, bookings,
               classes, absences, notifications, outbox, metrics, occupancy, payments, health
-infra/        Cloud Run scripts, Grafana dashboard and alert, k6 deploy smoke test
   shared/     config, database, errors, idempotency, openapi, outbox, observe, time and tracing
+infra/        Cloud Run scripts, Grafana dashboard and alert, k6 deploy smoke test
 ```
 
 ## Documentation
